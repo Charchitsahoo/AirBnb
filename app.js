@@ -14,6 +14,8 @@ const { loadUser } = require("./middleware/auth");
 const { provideCsrfToken, verifyCsrfToken } = require("./middleware/csrf");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const viewHelpers = require("./utils/viewHelpers");
+const { isCloudinaryReady } = require("./config/cloudinary");
+const { MAX_IMAGES, MAX_IMAGE_MB, IMAGE_TYPES } = require("./utils/imageRules");
 const { DEFAULT_IMAGE_URL } = require("./utils/listingOptions");
 const { MAX_GUESTS } = require("./utils/trip");
 
@@ -29,7 +31,15 @@ if (NODE_ENV === "production") {
 // What pages see if an error happens before we know who is logged in
 app.locals.currentUser = null;
 
-Object.assign(app.locals, viewHelpers, { DEFAULT_IMAGE_URL, MAX_GUESTS }); // available in every page
+// Available in every page
+Object.assign(app.locals, viewHelpers, {
+  DEFAULT_IMAGE_URL,
+  IMAGE_TYPES,
+  MAX_GUESTS,
+  MAX_IMAGES,
+  MAX_IMAGE_MB,
+  canUploadPhotos: isCloudinaryReady,
+});
 
 app.use(express.static(path.join(__dirname, "public"))); // CSS, images and other static files
 

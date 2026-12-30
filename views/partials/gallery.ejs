@@ -1,0 +1,30 @@
+<%# A listing's photos, and the full-screen view of them. Needs: title, photos (a list of addresses) %>
+<div class="gallery-frame">
+    <div class="gallery" data-count="<%= photos.length %>">
+        <% photos.forEach((url, index) => { %>
+            <button class="photo" type="button" data-view-photo="<%= photoUrl(url, 1600) %>">
+                <%- include("photo", {
+                    url,
+                    alt: `${title}, photo ${index + 1} of ${photos.length}`,
+                    eager: index === 0,
+                    sizes: `(max-width: 760px) 90vw, ${photos.length === 1 ? 1200 : index === 0 ? 700 : 350}px`,
+                }) %>
+            </button>
+        <% }) %>
+    </div>
+    <button class="btn btn-small gallery-open" type="button" data-view-all><%- icon("image") %><%= photos.length === 1 ? "View photo" : `Show all ${photos.length} photos` %></button>
+</div>
+
+<dialog class="photo-dialog" id="photo-dialog" aria-label="Photos" data-title="<%= title %>">
+    <div class="photo-dialog-bar">
+        <span data-viewer-counter></span>
+        <button class="photo-dialog-button" type="button" aria-label="Close" data-close-dialog><%- icon("close") %></button>
+    </div>
+    <div class="photo-dialog-stage">
+        <img data-viewer-image alt="">
+        <% if (photos.length > 1) { %>
+            <button class="photo-dialog-button photo-dialog-previous" type="button" aria-label="Previous photo" data-previous><%- icon("chevron-left") %></button>
+            <button class="photo-dialog-button photo-dialog-next" type="button" aria-label="Next photo" data-next><%- icon("chevron-right") %></button>
+        <% } %>
+    </div>
+</dialog>

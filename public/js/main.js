@@ -4,6 +4,8 @@ import { setUpForms } from "./forms.js";
 import { setUpImages } from "./images.js";
 import { setUpListingPreview } from "./listing-preview.js";
 import { setUpMenus } from "./menus.js";
+import { setUpPhotoForms } from "./photo-forms.js";
+import { setUpPhotoViewer } from "./photo-viewer.js";
 import { setUpTrips } from "./trip.js";
 
 setUpImages();
@@ -11,4 +13,6 @@ setUpMenus();
 setUpDialogs(); // before the forms, so that a delete button asks first
 setUpForms();
 setUpTrips();
-setUpListingPreview();
+setUpListingPreview(); // before the photos, so that it hears about the first change
+setUpPhotoForms();
+setUpPhotoViewer();

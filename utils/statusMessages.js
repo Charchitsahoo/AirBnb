@@ -10,4 +10,8 @@ module.exports = new Map([
   ["profile-updated", "Your profile was updated."],
   ["host-registered", "You are now a host. Create your first listing!"],
   ["already-host", "You are already a host."],
+  ["photos-added", "Your photos were added."],
+  ["photo-replaced", "The photo was replaced."],
+  ["photo-deleted", "The photo was deleted."],
+  ["photos-failed", "Your listing was created, but its photos could not be uploaded. Please add them again below."],
 ]);

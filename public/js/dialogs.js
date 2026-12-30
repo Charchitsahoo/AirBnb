@@ -19,11 +19,12 @@ export function setUpDialogs() {
     const form = event.target;
     if (!form.dataset.confirm || form === waitingForm) return;
     event.preventDefault();
+    event.stopPropagation(); // nothing else should act on it until the answer is yes
     waitingForm = form;
     confirmDialog.querySelector("[data-confirm-text]").textContent = form.dataset.confirm;
     confirmDialog.returnValue = "";
     confirmDialog.showModal();
-  });
+  }, { capture: true }); // runs before any other code that handles the form
 
   confirmDialog.addEventListener("close", () => {
     if (confirmDialog.returnValue === "yes") waitingForm.requestSubmit();

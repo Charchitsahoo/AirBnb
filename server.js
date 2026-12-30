@@ -8,6 +8,7 @@ if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
 }
 
 const app = require("./app");
+const { isCloudinaryReady } = require("./config/cloudinary");
 const { connectDB, disconnectDB } = require("./config/db");
 const User = require("./models/user");
 
@@ -26,6 +27,9 @@ async function startServer() {
       process.exit(1);
     }
     console.log(`Server is listening on http://localhost:${PORT} (${NODE_ENV})`);
+    if (!isCloudinaryReady) {
+      console.log("Photo uploads are off until the CLOUDINARY settings are filled in. See .env.example.");
+    }
   });
 
   // Ctrl+C or a stop request from the host: finish open requests, then close the database

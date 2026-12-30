@@ -14,8 +14,9 @@ function useFallback(img) {
   img.src = fallback;
 }
 
-export function setUpImages() {
-  for (const img of document.querySelectorAll("img")) {
+// Give it a part of the page to only look there
+export function setUpImages(area = document) {
+  for (const img of area.querySelectorAll("img")) {
     img.addEventListener("load", () => finish(img));
     img.addEventListener("error", () => useFallback(img));
 

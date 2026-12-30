@@ -1,5 +1,6 @@
 const AppError = require("../utils/AppError");
 const getValidationMessages = require("../utils/validationMessages");
+const wantsJson = require("../utils/wantsJson");
 
 function notFound(req, res, next) {
   next(new AppError(404, "Page not found"));
@@ -32,6 +33,9 @@ function errorHandler(err, req, res, next) {
   const { status, message, details = [] } = describeError(err);
   if (status >= 500) {
     console.error(err); // the full error goes to the log, never to the visitor
+  }
+  if (wantsJson(req)) {
+    return res.status(status).json({ error: message, details });
   }
   res.status(status).render("error", { status, message, details });
 }

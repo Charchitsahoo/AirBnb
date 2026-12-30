@@ -14,12 +14,7 @@
         <% if (isOwner) { %><%- include("../partials/owner-actions") %><% } %>
     </div>
 
-    <div class="gallery">
-        <div class="photo">
-            <%- include("../partials/photo", { url: listing.image.url, sizes: "(max-width: 1280px) 92vw, 1200px", alt: listing.title, eager: true }) %>
-        </div>
-        <button class="btn btn-small gallery-open" type="button" data-open-dialog="photo-dialog"><%- icon("image") %>View photo</button>
-    </div>
+    <%- include("../partials/gallery", { title: listing.title, photos: listing.photoUrls }) %>
 
     <div class="listing-columns">
         <div class="listing-body">
@@ -91,13 +86,4 @@
     <% if (listing.price != null) { %><a class="btn btn-primary btn-small" href="#booking">Estimate total</a><% } %>
 </div>
 
-<dialog class="photo-dialog" id="photo-dialog" aria-label="Photo">
-    <div class="photo-dialog-bar">
-        <span><%= listing.title %></span>
-        <button class="photo-dialog-button" type="button" aria-label="Close" data-close-dialog><%- icon("close") %></button>
-    </div>
-    <div class="photo-dialog-stage">
-        <%- include("../partials/photo", { url: listing.image.url, sizes: "100vw", alt: listing.title }) %>
-    </div>
-</dialog>
 <%- include("../partials/page-end") %>

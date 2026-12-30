@@ -1,5 +1,23 @@
 // Small helpers for forms
 
+// Turns a button into a spinner with other words, and back again
+export function startLoading(button, text) {
+  const label = button.querySelector("[data-label]");
+  button.disabled = true;
+  button.classList.add("is-loading");
+  if (label && text) {
+    button.dataset.idle ??= label.textContent;
+    label.textContent = text;
+  }
+}
+
+export function stopLoading(button) {
+  button.disabled = false;
+  button.classList.remove("is-loading");
+  if (button.dataset.idle) button.querySelector("[data-label]").textContent = button.dataset.idle;
+  delete button.dataset.idle;
+}
+
 // Shows that a form is being sent, and stops it from being sent twice
 function showLoading(event) {
   const form = event.target;
@@ -8,24 +26,13 @@ function showLoading(event) {
 
   form.dataset.sending = "true";
   const button = event.submitter || form.querySelector("button:not([type=button])");
-  if (!button?.classList.contains("btn")) return;
-  button.disabled = true;
-  button.classList.add("is-loading");
-  const label = button.querySelector("[data-label]");
-  if (label && button.dataset.loading) {
-    button.dataset.idle = label.textContent;
-    label.textContent = button.dataset.loading;
-  }
+  if (button?.classList.contains("btn")) startLoading(button, button.dataset.loading);
 }
 
 // The Back button can bring a page back exactly as it was left, so make its forms usable again
 function resetLoading() {
   for (const form of document.querySelectorAll("form[data-sending]")) delete form.dataset.sending;
-  for (const button of document.querySelectorAll(".btn.is-loading")) {
-    button.disabled = false;
-    button.classList.remove("is-loading");
-    if (button.dataset.idle) button.querySelector("[data-label]").textContent = button.dataset.idle;
-  }
+  document.querySelectorAll(".btn.is-loading").forEach(stopLoading);
   for (const field of document.querySelectorAll("[data-left-out]")) {
     field.disabled = false;
     delete field.dataset.leftOut;
@@ -82,7 +89,14 @@ function setUpFlash(flash) {
   history.replaceState(history.state, "", url);
 }
 
+// A field with a mistake can't be shown while it is inside a closed <details>
+function openAroundField(event) {
+  const details = event.target.closest("details");
+  if (details) details.open = true;
+}
+
 export function setUpForms() {
+  document.addEventListener("invalid", openAroundField, { capture: true });
   document.addEventListener("submit", showLoading);
   document.addEventListener("submit", leaveOutEmptyFields);
   window.addEventListener("pageshow", resetLoading);

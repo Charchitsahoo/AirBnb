@@ -1,10 +1,18 @@
 <%# The form on the "new" and "edit" pages, with a preview of the listing's card.
-    Needs: listing, categories, countries, errors, action, submitLabel, loadingLabel, cancelUrl %>
-<% const imageUrl = listing.image?.url || ""; %>
+    Needs:    listing, categories, countries, errors, action, submitLabel, loadingLabel, cancelUrl
+    Optional: images, the uploaded photos of an existing listing %>
+<%
+    const isNew = !locals.images;
+    const savedUrl = listing.image?.url || "";
+    const imageUrl = savedUrl === DEFAULT_IMAGE_URL ? "" : savedUrl;
+%>
 <div class="form-layout">
+    <div>
+    <% if (!isNew && canUploadPhotos) { %><%- include("photo-manager") %><% } %>
     <form class="form" method="POST" action="<%= action %>" data-listing-form>
         <%- include("csrf") %>
         <%- include("form-errors") %>
+        <p class="message error" data-form-error role="alert" hidden><%- icon("alert") %><span></span></p>
 
         <section class="form-section">
             <div class="form-section-title">
@@ -31,15 +39,21 @@
         </section>
 
         <section class="form-section">
-            <div class="form-section-title">
-                <h2>Photo</h2>
-                <p class="muted">A bright, wide photo works best.</p>
-            </div>
-            <div class="field">
-                <label for="image">Photo address (URL)</label>
-                <input id="image" name="image[url]" value="<%= imageUrl %>" type="url" placeholder="https://example.com/my-place.jpg">
-                <p class="hint">Leave this blank to use a default picture.</p>
-            </div>
+            <% if (isNew || !canUploadPhotos) { %>
+                <div class="form-section-title">
+                    <h2>Photos</h2>
+                    <p class="muted">Bright, wide photos work best. The first one is the cover.</p>
+                </div>
+            <% } %>
+            <% if (isNew && canUploadPhotos) { %><%- include("photo-picker", { room: MAX_IMAGES }) %><% } %>
+            <details class="more" <%= imageUrl || !canUploadPhotos ? "open" : "" %>>
+                <summary><%- icon("chevron-down") %>Use a photo from another website</summary>
+                <div class="field">
+                    <label for="image">Photo address (URL)</label>
+                    <input id="image" name="image[url]" value="<%= imageUrl %>" type="url" placeholder="https://example.com/my-place.jpg">
+                    <p class="hint">Only shown while the listing has no uploaded photos. Leave it blank for a default picture.</p>
+                </div>
+            </details>
         </section>
 
         <section class="form-section">
@@ -85,12 +99,13 @@
             <a class="btn" href="<%= cancelUrl %>">Cancel</a>
         </div>
     </form>
+    </div>
 
     <aside class="preview" data-listing-preview aria-hidden="true">
         <h2>Preview</h2>
         <div class="panel card">
             <div class="photo">
-                <img src="<%= imageUrl || DEFAULT_IMAGE_URL %>" data-preview-of="image" data-blank="<%= DEFAULT_IMAGE_URL %>" alt="">
+                <img src="<%= locals.images?.[0]?.url || imageUrl || DEFAULT_IMAGE_URL %>" data-blank="<%= DEFAULT_IMAGE_URL %>" alt="">
                 <span class="badge" data-preview="category"></span>
             </div>
             <h3 class="card-title" data-preview="title"></h3>

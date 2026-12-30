@@ -1,6 +1,13 @@
 const mongoose = require("mongoose");
+const { MAX_IMAGES } = require("../utils/imageRules");
 const { CATEGORIES, DEFAULT_CATEGORY, DEFAULT_IMAGE_URL } = require("../utils/listingOptions");
 const Schema = mongoose.Schema;
+
+// An uploaded photo. Mongoose gives each one an _id, which is used to replace or delete it.
+const imageSchema = new Schema({
+    url: { type: String, required: true },
+    filename: { type: String, required: true }, // Cloudinary's public ID
+});
 
 const listingSchema = new Schema({
     title: {
@@ -16,6 +23,14 @@ const listingSchema = new Schema({
         maxlength: [2000, "Description must be 2000 characters or fewer"],
     },
 
+    // Uploaded photos. The first one is the cover.
+    images: {
+        type: [imageSchema],
+        validate: [(images) => images.length <= MAX_IMAGES, `A listing can have up to ${MAX_IMAGES} photos`],
+    },
+
+    // A photo from another website. Shown while there are no uploaded photos, which also
+    // covers every listing from before uploads existed.
     image: {
         filename: {
             type: String,
@@ -66,6 +81,15 @@ listingSchema.index({ price: 1 });
 listingSchema.index({ country: 1 });
 listingSchema.index({ category: 1 });
 listingSchema.index({ owner: 1, createdAt: -1, _id: -1 }); // a host's own listings, newest first
+
+// The photos to show, whichever kind the listing has. There is always at least one.
+listingSchema.virtual("photoUrls").get(function () {
+    if (this.images.length > 0) return this.images.map(({ url }) => url);
+    return [this.image.url || DEFAULT_IMAGE_URL];
+});
+listingSchema.virtual("coverUrl").get(function () {
+    return this.photoUrls[0];
+});
 
 listingSchema.methods.isOwnedBy = function (user) {
     return Boolean(user && this.owner && this.owner.equals(user._id));

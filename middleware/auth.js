@@ -1,6 +1,7 @@
 const User = require("../models/user");
 const AppError = require("../utils/AppError");
 const findListing = require("../utils/findListing");
+const wantsJson = require("../utils/wantsJson");
 
 // Runs on every request: finds out who is logged in, for the routes and the pages
 async function loadUser(req, res, next) {
@@ -15,6 +16,7 @@ async function loadUser(req, res, next) {
 
 function isLoggedIn(req, res, next) {
   if (req.user) return next();
+  if (wantsJson(req)) throw new AppError(401, "Please log in to continue.");
   if (req.method === "GET") {
     req.session.returnTo = req.baseUrl + req.path; // come back here after logging in
   }

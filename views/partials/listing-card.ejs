@@ -1,7 +1,7 @@
 <%# One listing in a grid. Needs: listing. Optional: tripQuery, which keeps the chosen dates in the link %>
 <article class="card">
     <div class="photo">
-        <%- include("photo", { url: listing.image.url, sizes: "(max-width: 600px) 92vw, (max-width: 960px) 45vw, 300px" }) %>
+        <%- include("photo", { url: listing.coverUrl, sizes: "(max-width: 600px) 92vw, (max-width: 960px) 45vw, 300px" }) %>
         <% if (listing.category) { %><span class="badge"><%= categoryLabel(listing.category) %></span><% } %>
     </div>
     <h3 class="card-title"><a class="listing-link" href="/listings/<%= listing.id %><%= locals.tripQuery || "" %>"><%= listing.title %></a></h3>

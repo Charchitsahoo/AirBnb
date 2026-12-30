@@ -1,0 +1,46 @@
+<%# The uploaded photos of an existing listing: add, replace and delete.
+    Works with public/js/photo-forms.js. Needs: id (of the listing), images %>
+<section class="form-section photo-manager" data-photo-manager="/listings/<%= id %>/images">
+    <div data-photo-gallery data-room="<%= MAX_IMAGES - images.length %>">
+        <div class="form-section-title">
+            <h2>Photos</h2>
+            <p class="muted">
+                <% if (images.length > 0) { %>
+                    <%= images.length %> of <%= MAX_IMAGES %>. The first one is the cover. Photo changes are saved straight away.
+                <% } else { %>
+                    No uploaded photos yet. Bright, wide photos work best.
+                <% } %>
+            </p>
+        </div>
+        <% if (images.length > 0) { %>
+            <ul class="photo-grid">
+                <% images.forEach((image, index) => { %>
+                    <% const address = `/listings/${id}/images/${image.id}`; %>
+                    <li>
+                        <div class="photo">
+                            <%- include("photo", { url: image.url, sizes: "240px", alt: `Photo ${index + 1}` }) %>
+                            <% if (index === 0) { %><span class="badge">Cover</span><% } %>
+                        </div>
+                        <div class="photo-controls">
+                            <label class="btn btn-small">
+                                Replace<span class="visually-hidden"> photo <%= index + 1 %></span>
+                                <input class="visually-hidden" type="file" accept="<%= IMAGE_TYPES.join(",") %>" data-replace="<%= address %>">
+                            </label>
+                            <form method="POST" action="<%= address %>?_method=DELETE" data-confirm="This photo will be deleted. This cannot be undone.">
+                                <%- include("csrf") %>
+                                <button class="btn btn-small btn-danger">Delete<span class="visually-hidden"> photo <%= index + 1 %></span></button>
+                            </form>
+                        </div>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } %>
+    </div>
+    <p class="message success" data-photo-done role="status" hidden><%- icon("check") %><span></span></p>
+    <p class="message error" data-photo-problem role="alert" hidden><%- icon("alert") %><span></span></p>
+
+    <%- include("photo-picker", { room: MAX_IMAGES - images.length }) %>
+    <div class="actions">
+        <button class="btn btn-primary" type="button" data-upload-button hidden><span data-label>Upload photos</span></button>
+    </div>
+</section>

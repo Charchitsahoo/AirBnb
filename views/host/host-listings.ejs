@@ -19,7 +19,7 @@
         <ul class="manage-list">
             <% for (let listing of listings) { %>
                 <li class="manage-row">
-                    <div class="photo"><%- include("../partials/photo", { url: listing.image.url, sizes: "132px" }) %></div>
+                    <div class="photo"><%- include("../partials/photo", { url: listing.coverUrl, sizes: "132px" }) %></div>
                     <div>
                         <h2><a class="listing-link" href="/listings/<%= listing.id %>"><%= listing.title %></a></h2>
                         <p class="muted"><%= [listing.location, listing.country].filter(Boolean).join(", ") %></p>

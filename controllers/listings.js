@@ -8,9 +8,11 @@ const findListing = require("../utils/findListing");
 const getListingPage = require("../utils/listingPage");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 const COUNTRIES = require("../utils/countries");
+const { tryToDeleteImages } = require("../utils/imageStorage");
 const { CATEGORIES } = require("../utils/listingOptions");
 const { parseSearch, buildSearchUrl, describeFilters } = require("../utils/listingSearch");
 const { parseTrip, toTripQuery } = require("../utils/trip");
+const wantsJson = require("../utils/wantsJson");
 
 const FORM_CHOICES = { categories: CATEGORIES, countries: COUNTRIES };
 const PUBLIC_HOST_FIELDS = "username fullName profileImage bio createdAt"; // never email or phone
@@ -75,6 +77,7 @@ async function create(req, res) {
 
   const error = listing.validateSync();
   if (error) {
+    if (wantsJson(req)) throw error; // sent by the script that uploads photos
     // Show the form again with what was typed
     return res.status(400).render("listings/new", {
       ...FORM_CHOICES,
@@ -84,6 +87,7 @@ async function create(req, res) {
   }
 
   await listing.save();
+  if (wantsJson(req)) return res.status(201).json({ id: listing.id });
   res.redirect(303, `/listings/${listing.id}?status=created`);
 }
 
@@ -105,7 +109,15 @@ async function show(req, res) {
 // GET /listings/:id/edit
 function editForm(req, res) {
   const { listing } = req; // loaded by isOwner
-  res.render("listings/edit", { ...FORM_CHOICES, id: listing.id, listing, errors: [] });
+  res.render("listings/edit", {
+    ...FORM_CHOICES,
+    id: listing.id,
+    listing,
+    images: listing.images,
+    errors: [],
+    statusMessage: STATUS_MESSAGES.get(req.query.status),
+    flashType: req.query.status === "photos-failed" ? "notice" : "success",
+  });
 }
 
 // PUT /listings/:id
@@ -123,6 +135,7 @@ async function update(req, res) {
       ...FORM_CHOICES,
       id: listing.id,
       listing: data,
+      images: listing.images,
       errors: getValidationMessages(error),
     });
   }
@@ -133,7 +146,9 @@ async function update(req, res) {
 
 // DELETE /listings/:id
 async function destroy(req, res) {
-  await req.listing.deleteOne(); // loaded by isOwner
+  const { listing } = req; // loaded by isOwner
+  await listing.deleteOne();
+  await tryToDeleteImages(listing.images);
   res.redirect(303, req.user.isHost ? "/host/listings?status=deleted" : "/listings?status=deleted");
 }
 

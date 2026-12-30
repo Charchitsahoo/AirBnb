@@ -3,6 +3,7 @@
 const crypto = require("crypto");
 const AppError = require("../utils/AppError");
 const toText = require("../utils/toText");
+const wantsJson = require("../utils/wantsJson");
 
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 const GUEST_FORMS = ["/login", "/register"];
@@ -18,9 +19,10 @@ function provideCsrfToken(req, res, next) {
   next();
 }
 
+// Forms send the token as a field, and our scripts send it as a header
 function hasValidToken(req) {
   const expected = Buffer.from(req.session.csrfToken || "");
-  const received = Buffer.from(toText(req.body?._csrf));
+  const received = Buffer.from(toText(req.get("X-CSRF-Token") || req.body?._csrf));
   return (
     expected.length > 0 &&
     expected.length === received.length &&
@@ -33,6 +35,7 @@ function verifyCsrfToken(req, res, next) {
 
   // Usually an expired session, so ask them to log in again
   if (!req.user && !GUEST_FORMS.includes(req.path)) {
+    if (wantsJson(req)) throw new AppError(401, "Please log in to continue.");
     return res.redirect(303, "/login?status=login-required");
   }
   throw new AppError(403, "This form has expired. Go back, refresh the page and try again.");

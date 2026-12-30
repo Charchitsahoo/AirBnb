@@ -9,7 +9,8 @@ const DESTINATION_COUNT = 5;
 function getDestinations() {
   return Listing.aggregate([
     { $match: { country: { $nin: [null, ""] } } },
-    { $group: { _id: "$country", count: { $sum: 1 }, image: { $first: "$image.url" } } },
+    { $set: { cover: { $ifNull: [{ $arrayElemAt: ["$images.url", 0] }, "$image.url"] } } },
+    { $group: { _id: "$country", count: { $sum: 1 }, image: { $first: "$cover" } } },
     { $sort: { count: -1, _id: 1 } },
     { $project: { _id: 0, country: "$_id", count: 1, image: 1 } },
   ]);
