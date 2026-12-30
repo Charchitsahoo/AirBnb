@@ -1,0 +1,14 @@
+<%# The host's buttons for a request that is still pending. Needs: booking, with its guest %>
+<% const guestName = booking.guest?.displayName || "this guest"; %>
+<div class="actions">
+    <% if (booking.canBeConfirmed()) { %>
+        <form method="POST" action="/host/bookings/<%= booking.id %>/confirm">
+            <%- include("csrf") %>
+            <button class="btn btn-small btn-primary" data-loading="Confirming…"><span data-label>Confirm</span></button>
+        </form>
+    <% } %>
+    <form method="POST" action="/host/bookings/<%= booking.id %>/reject" data-confirm="The request from <%= guestName %> will be rejected, and the dates become free again. This cannot be undone." data-confirm-yes="Reject request">
+        <%- include("csrf") %>
+        <button class="btn btn-small btn-danger" data-loading="Rejecting…"><span data-label>Reject</span></button>
+    </form>
+</div>

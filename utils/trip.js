@@ -1,13 +1,9 @@
 // The dates and guests someone picked in the search bar. They are carried from page to page
-// to estimate a total price. They don't filter anything: there are no bookings yet.
+// to fill in the booking form. They don't filter the search results.
+const { isDate } = require("./dates");
 const toText = require("./toText");
 
 const MAX_GUESTS = 16;
-
-function isDate(text) {
-  const date = new Date(text);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
-}
 
 // Anything that isn't valid is left blank
 function parseTrip(query) {

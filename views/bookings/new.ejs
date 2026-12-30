@@ -1,0 +1,49 @@
+<%- include("../partials/page-start", { title: "Request to book" }) %>
+<%
+    const place = [listing.location, listing.country].filter(Boolean).join(", ");
+    const booked = upcoming.map(({ checkIn, checkOut }) => [toDateText(checkIn), toDateText(checkOut)]);
+%>
+<div class="container">
+    <a class="back-link" href="/listings/<%= listing.id %>"><%- icon("chevron-left") %>Back to the listing</a>
+    <h1>Request to book</h1>
+
+    <div class="checkout" data-trip data-price="<%= listing.price %>" data-today="<%= today() %>" data-booked="<%= JSON.stringify(booked) %>">
+        <form class="form" method="POST" action="/listings/<%= listing.id %>/book">
+            <%- include("../partials/csrf") %>
+            <input type="hidden" name="shownTotal" value="<%= nights > 0 ? totalPrice : "" %>" data-shown-total>
+            <%- include("../partials/form-errors") %>
+
+            <section class="form-section">
+                <h2>Your trip</h2>
+                <%- include("../partials/booking-fields") %>
+                <%- include("../partials/booked-dates") %>
+            </section>
+
+            <section class="form-section">
+                <h2>What happens next</h2>
+                <ol class="next-steps">
+                    <li><%= host.displayName %> gets your request and sees your name, picture and bio.</li>
+                    <li>Your dates are held until <%= host.displayName %> confirms or rejects it.</li>
+                    <li>You can follow it, or cancel it, under Your bookings.</li>
+                </ol>
+                <p class="message notice"><%- icon("info") %>Wanderlust doesn't take payments yet, so you won't be charged.</p>
+            </section>
+
+            <button class="btn btn-primary" data-loading="Sending your request…"><span data-label>Request to book</span></button>
+        </form>
+
+        <aside class="panel checkout-summary" aria-label="Your stay">
+            <div class="checkout-place">
+                <div class="photo"><%- include("../partials/photo", { url: listing.coverUrl, sizes: "110px" }) %></div>
+                <div>
+                    <h2><%= listing.title %></h2>
+                    <p class="muted"><%= place %></p>
+                    <p class="muted">Hosted by <%= host.displayName %></p>
+                </div>
+            </div>
+            <p><%- include("../partials/price", { price: listing.price }) %></p>
+            <%- include("../partials/price-breakdown", { pricePerNight: listing.price, nights, totalPrice }) %>
+        </aside>
+    </div>
+</div>
+<%- include("../partials/page-end") %>

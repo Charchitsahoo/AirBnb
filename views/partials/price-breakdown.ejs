@@ -1,0 +1,6 @@
+<%# Price x nights, and the total. Needs: pricePerNight, nights (0 if no dates are chosen), totalPrice.
+    Inside an element with data-trip, public/js/trip.js updates it when the dates change. %>
+<div class="estimate" data-estimate aria-live="polite" <%= nights > 0 ? "" : "hidden" %>>
+    <div><span data-nights><%= formatPrice(pricePerNight) %> &times; <%= count(nights, "night") %></span><span data-total><%= formatPrice(totalPrice) %></span></div>
+    <div><span>Total</span><span data-total><%= formatPrice(totalPrice) %></span></div>
+</div>

@@ -663,6 +663,42 @@
   text-align: center;
 }
 
+.booking-fields + .message {
+  margin-bottom: var(--space-4);
+}
+
+.booking > .btn {
+  margin-top: var(--space-4);
+}
+
+.booked-dates {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.booked-dates h3 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.booked-dates ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.booked-dates li {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  background: var(--color-bg-soft);
+  font-size: 0.8125rem;
+}
+
+.booked-dates p {
+  margin-top: var(--space-2);
+}
+
 .estimate {
   margin-top: var(--space-4);
   padding-top: var(--space-4);
@@ -711,6 +747,147 @@
 
   .price-bar strong {
     font-size: var(--text-lg);
+  }
+}
+
+/* ---------- Bookings ---------- */
+/* The stay on one side, and the place with its price on the other */
+.checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  align-items: start;
+  gap: clamp(32px, 7vw, 96px);
+  margin-top: var(--space-6);
+}
+
+.checkout .booking-fields,
+.checkout .booked-dates {
+  margin: 0;
+}
+
+.checkout-summary {
+  position: sticky;
+  top: calc(var(--navbar-height) + var(--space-5));
+  box-shadow: var(--shadow-md);
+}
+
+.checkout-place {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.checkout-place + p {
+  margin-top: var(--space-4);
+}
+
+.checkout-place .photo {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+
+.checkout-place h2 {
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+.checkout-place p {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.next-steps {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.booking-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.booking-title h1 {
+  overflow-wrap: anywhere;
+}
+
+.booking-cancel {
+  margin-top: var(--space-4);
+}
+
+/* One row for each booking, in the lists of guests and hosts */
+.booking-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-auto-flow: column; /* the buttons, if there are any, get a column of their own */
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.booking-row .photo {
+  width: 110px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+
+.booking-row h2 {
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+.booking-row p {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.booking-row .listing-link:hover,
+.checkout-place .listing-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.booking-row-side {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
+@media (max-width: 960px) {
+  .checkout {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .booking-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .booking-row .photo {
+    width: 84px;
+  }
+
+  .booking-row-side,
+  .booking-row .actions {
+    grid-column: 2;
+  }
+
+  .booking-row-side {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
   }
 }
 

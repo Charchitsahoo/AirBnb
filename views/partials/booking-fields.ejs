@@ -1,0 +1,8 @@
+<%# The dates and guests of a stay. Goes inside a form that is, or is inside, an element with data-trip.
+    Needs: stay, the values to start with %>
+<div class="booking-fields">
+    <label>Check-in <input name="checkIn" value="<%= stay.checkIn %>" type="date" required></label>
+    <label>Check-out <input name="checkOut" value="<%= stay.checkOut %>" type="date" required></label>
+    <label>Guests <%- include("guest-select", { guests: stay.guests || "1", required: true }) %></label>
+</div>
+<p class="message error" data-trip-problem role="alert" hidden><%- icon("alert") %><span></span></p>

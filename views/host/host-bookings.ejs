@@ -1,0 +1,25 @@
+<%- include("../partials/page-start", { title: "Reservations" }) %>
+<div class="container">
+    <a class="back-link" href="/host/dashboard"><%- icon("chevron-left") %>Host Dashboard</a>
+    <h1>Reservations</h1>
+    <%- include("../partials/booking-tabs") %>
+
+    <% if (total === 0) { %>
+        <div class="empty-state">
+            <%- icon("calendar") %>
+            <% if (show) { %>
+                <h2>No <%= show %> reservations</h2>
+                <a class="btn" href="/host/bookings">See all reservations</a>
+            <% } else { %>
+                <h2>No reservations yet</h2>
+                <p class="muted">Requests for your places will show up here.</p>
+            <% } %>
+        </div>
+    <% } else { %>
+        <ul class="manage-list">
+            <% for (let booking of bookings) { %><%- include("../partials/reservation-row", { booking }) %><% } %>
+        </ul>
+        <%- include("../partials/pagination") %>
+    <% } %>
+</div>
+<%- include("../partials/page-end") %>

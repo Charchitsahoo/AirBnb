@@ -1,0 +1,11 @@
+<%# The dates of a listing that are taken. Needs: upcoming, its bookings %>
+<% const shown = upcoming.slice(0, 6); %>
+<% if (shown.length > 0) { %>
+    <div class="booked-dates">
+        <h3>Already booked</h3>
+        <ul>
+            <% for (let { checkIn, checkOut } of shown) { %><li><%= formatStay(checkIn, checkOut) %></li><% } %>
+        </ul>
+        <% if (upcoming.length > shown.length) { %><p class="muted">and <%= upcoming.length - shown.length %> more</p><% } %>
+    </div>
+<% } %>

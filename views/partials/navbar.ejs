@@ -39,8 +39,10 @@
                         <hr class="menu-divider">
                         <a class="menu-item small-only" href="/listings"><%- icon("search") %>Explore</a>
                         <a class="menu-item" href="/profile"><%- icon("user") %>Profile</a>
+                        <a class="menu-item" href="/bookings"><%- icon("calendar") %>Your bookings</a>
                         <% if (currentUser.isHost) { %>
                             <a class="menu-item" href="/host/dashboard"><%- icon("grid") %>Host Dashboard</a>
+                            <a class="menu-item" href="/host/bookings"><%- icon("check") %>Reservations</a>
                             <a class="menu-item" href="/host/listings"><%- icon("list") %>Your listings</a>
                             <a class="menu-item" href="/listings/new"><%- icon("plus") %>Create New Listing</a>
                         <% } else { %>

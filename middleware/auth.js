@@ -18,7 +18,7 @@ function isLoggedIn(req, res, next) {
   if (req.user) return next();
   if (wantsJson(req)) throw new AppError(401, "Please log in to continue.");
   if (req.method === "GET") {
-    req.session.returnTo = req.baseUrl + req.path; // come back here after logging in
+    req.session.returnTo = req.originalUrl; // come back here after logging in
   }
   res.redirect(303, "/login?status=login-required");
 }

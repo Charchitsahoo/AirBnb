@@ -1,10 +1,13 @@
+const Booking = require("../models/booking");
 const Listing = require("../models/listing");
 const User = require("../models/user");
 const getListingPage = require("../utils/listingPage");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 const { parseSearch, NEWEST_FIRST } = require("../utils/listingSearch");
+const { PUBLIC_USER_FIELDS } = require("../utils/profileRules");
 
 const RECENT_COUNT = 4;
+const REQUEST_COUNT = 3;
 
 // GET /host/register
 function registerForm(req, res) {
@@ -24,17 +27,29 @@ async function register(req, res) {
 
 // GET /host/dashboard
 async function dashboard(req, res) {
+  await Booking.completePastStays();
   const ownListings = { owner: req.user._id };
-  const [totalListings, recentListings] = await Promise.all([
-    Listing.countDocuments(ownListings),
-    Listing.find(ownListings).sort(NEWEST_FIRST).limit(RECENT_COUNT),
-  ]);
+  const requests = { host: req.user._id, status: "pending" };
+  const [totalListings, recentListings, totalRequests, newestRequests, upcomingStays] =
+    await Promise.all([
+      Listing.countDocuments(ownListings),
+      Listing.find(ownListings).sort(NEWEST_FIRST).limit(RECENT_COUNT),
+      Booking.countDocuments(requests),
+      Booking.find(requests)
+        .sort(NEWEST_FIRST)
+        .limit(REQUEST_COUNT)
+        .populate([{ path: "listing" }, { path: "guest", select: PUBLIC_USER_FIELDS }]),
+      Booking.countDocuments({ host: req.user._id, status: "confirmed" }),
+    ]);
 
   res.render("host/host-dashboard", {
     host: req.user,
     totalListings,
     activeListings: totalListings, // listings can't be paused yet, so all of them are active
     recentListings,
+    totalRequests,
+    newestRequests,
+    upcomingStays,
     statusMessage: STATUS_MESSAGES.get(req.query.status),
   });
 }

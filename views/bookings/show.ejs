@@ -1,0 +1,91 @@
+<%- include("../partials/page-start", { title: isHost ? "Reservation" : "Your booking" }) %>
+<%
+    const { listing, status } = booking;
+    const place = [listing?.location, listing?.country].filter(Boolean).join(", ");
+    const hostName = booking.host?.displayName;
+    const guestName = booking.guest?.displayName;
+    const isLate = status === "pending" && !booking.canBeConfirmed();
+
+    // The other person: guests see the host, hosts see the guest
+    const person = isHost ? booking.guest : booking.host;
+
+    const explanations = {
+        pending: isHost
+            ? `${guestName || "The guest"} is waiting for your answer. The dates are held until then.`
+            : `Waiting for ${hostName || "the host"} to answer. The dates are held for you until then.`,
+        confirmed: isHost ? "You confirmed this stay." : `${hostName || "The host"} confirmed your stay.`,
+        cancelled: isHost ? `${guestName || "The guest"} cancelled this booking.` : "You cancelled this booking.",
+        rejected: isHost ? "You rejected this request." : `${hostName || "The host"} couldn't accept this request.`,
+        completed: "This stay is over.",
+    };
+    const lateNote = isHost
+        ? "The check-in day has passed, so this request can't be confirmed any more."
+        : `The check-in day has passed without an answer from ${hostName || "the host"}.`;
+%>
+<div class="container">
+    <a class="back-link" href="<%= isHost ? "/host/bookings" : "/bookings" %>"><%- icon("chevron-left") %><%= isHost ? "Reservations" : "Your bookings" %></a>
+    <div class="booking-title">
+        <h1><%= listing?.title || "A listing that was deleted" %></h1>
+        <%- include("../partials/status-badge", { status }) %>
+    </div>
+    <p class="muted"><%= isLate ? lateNote : explanations[status] %></p>
+
+    <div class="checkout">
+        <div class="listing-body">
+            <section>
+                <h2><%= isHost ? "The stay" : "Your trip" %></h2>
+                <dl class="facts">
+                    <div><%- icon("calendar") %><dt>Check-in</dt><dd><%= formatDate(booking.checkIn) %></dd></div>
+                    <div><%- icon("calendar") %><dt>Check-out</dt><dd><%= formatDate(booking.checkOut) %></dd></div>
+                    <div><%- icon("user") %><dt>Guests</dt><dd><%= booking.numberOfGuests %></dd></div>
+                    <div><%- icon("check") %><dt>Requested on</dt><dd><%= formatDate(booking.createdAt, "Asia/Kolkata") %></dd></div>
+                </dl>
+            </section>
+
+            <% if (person) { %>
+                <section>
+                    <h2><%= isHost ? "Your guest" : "Your host" %></h2>
+                    <div class="host-row">
+                        <img class="avatar avatar-md" src="<%= person.profileImageUrl %>" alt="">
+                        <div>
+                            <h3><%= person.displayName %></h3>
+                            <p class="muted">On Wanderlust since <%= formatMonth(person.createdAt) %></p>
+                        </div>
+                    </div>
+                    <% if (person.bio) { %><p class="host-bio user-text"><%= person.bio %></p><% } %>
+                </section>
+            <% } %>
+
+            <% if (isHost && status === "pending") { %>
+                <section>
+                    <h2>Your answer</h2>
+                    <%- include("../partials/booking-answer", { booking }) %>
+                </section>
+            <% } else if (!isHost && booking.canBeCancelled()) { %>
+                <section>
+                    <h2>Change of plans?</h2>
+                    <p class="muted"><%= status === "confirmed" ? "You can cancel until the day before check-in." : "You can take back your request at any time." %></p>
+                    <form class="booking-cancel" method="POST" action="/bookings/<%= booking.id %>/cancel" data-confirm="Your booking will be cancelled, and the dates become free for other guests. This cannot be undone." data-confirm-yes="Cancel booking" data-confirm-no="Keep it">
+                        <%- include("../partials/csrf") %>
+                        <button class="btn btn-danger" data-loading="Cancelling…"><span data-label>Cancel booking</span></button>
+                    </form>
+                </section>
+            <% } %>
+        </div>
+
+        <aside class="panel checkout-summary" aria-label="Price">
+            <% if (listing) { %>
+                <div class="checkout-place">
+                    <div class="photo"><%- include("../partials/photo", { url: listing.coverUrl, sizes: "110px" }) %></div>
+                    <div>
+                        <h2><a class="listing-link" href="/listings/<%= listing.id %>"><%= listing.title %></a></h2>
+                        <p class="muted"><%= place %></p>
+                    </div>
+                </div>
+            <% } %>
+            <%- include("../partials/price-breakdown", { pricePerNight: booking.pricePerNight, nights: booking.totalNights, totalPrice: booking.totalPrice }) %>
+            <p class="booking-note">Price at the time of booking. Wanderlust doesn't take payments yet, so nothing was charged.</p>
+        </aside>
+    </div>
+</div>
+<%- include("../partials/page-end") %>

@@ -64,8 +64,9 @@ async function register(req, res) {
     throw err;
   }
 
+  const { returnTo } = req.session; // read before logIn replaces the session
   await logIn(req, user);
-  res.redirect(303, "/listings?status=registered");
+  res.redirect(303, returnTo || "/listings?status=registered");
 }
 
 // GET /login

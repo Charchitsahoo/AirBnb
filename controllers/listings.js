@@ -1,7 +1,9 @@
 // Express 5 passes errors thrown in async functions to the error handler,
 // so these don't need try/catch.
+const Booking = require("../models/booking");
 const Listing = require("../models/listing");
 const User = require("../models/user");
+const AppError = require("../utils/AppError");
 const toText = require("../utils/toText");
 const getValidationMessages = require("../utils/validationMessages");
 const findListing = require("../utils/findListing");
@@ -11,11 +13,11 @@ const COUNTRIES = require("../utils/countries");
 const { tryToDeleteImages } = require("../utils/imageStorage");
 const { CATEGORIES } = require("../utils/listingOptions");
 const { parseSearch, buildSearchUrl, describeFilters } = require("../utils/listingSearch");
+const { PUBLIC_USER_FIELDS } = require("../utils/profileRules");
 const { parseTrip, toTripQuery } = require("../utils/trip");
 const wantsJson = require("../utils/wantsJson");
 
 const FORM_CHOICES = { categories: CATEGORIES, countries: COUNTRIES };
-const PUBLIC_HOST_FIELDS = "username fullName profileImage bio createdAt"; // never email or phone
 
 // Picks out only the fields a visitor may set. The owner is never one of them.
 function getListingData(body = {}) {
@@ -95,12 +97,16 @@ async function create(req, res) {
 async function show(req, res) {
   const listing = await findListing(req.params.id);
   // Sample listings have no owner, and an owner's account may be gone
-  const host = listing.owner ? await User.findById(listing.owner).select(PUBLIC_HOST_FIELDS) : null;
+  const [host, upcoming] = await Promise.all([
+    listing.owner ? User.findById(listing.owner).select(PUBLIC_USER_FIELDS) : null,
+    Booking.findUpcoming(listing._id),
+  ]);
 
   res.render("listings/show", {
     listing,
     host,
-    trip: parseTrip(req.query),
+    upcoming,
+    stay: parseTrip(req.query),
     isOwner: listing.isOwnedBy(req.user),
     statusMessage: STATUS_MESSAGES.get(req.query.status),
   });
@@ -147,6 +153,9 @@ async function update(req, res) {
 // DELETE /listings/:id
 async function destroy(req, res) {
   const { listing } = req; // loaded by isOwner
+  if ((await Booking.findUpcoming(listing._id)).length > 0) {
+    throw new AppError(409, "This listing has bookings that aren't finished yet, so it can't be deleted now.");
+  }
   await listing.deleteOne();
   await tryToDeleteImages(listing.images);
   res.redirect(303, req.user.isHost ? "/host/listings?status=deleted" : "/listings?status=deleted");

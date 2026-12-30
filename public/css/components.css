@@ -559,6 +559,71 @@
   background: var(--color-primary-soft);
 }
 
+/* The status of a booking */
+.status-pending {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+
+.status-confirmed {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.status-rejected {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+.status-completed {
+  color: var(--color-notice);
+  background: var(--color-notice-soft);
+}
+
+.status-cancelled {
+  color: var(--color-text-muted);
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-5) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.tab:hover {
+  border-color: var(--color-text);
+}
+
+.tab[aria-current] {
+  border-color: var(--color-text);
+  color: var(--color-bg);
+  background: var(--color-text);
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tab-count {
+  opacity: 0.7;
+}
+
 /* ---------- Search bar ---------- */
 .searchbar {
   display: grid;

@@ -10,12 +10,14 @@ if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
 const app = require("./app");
 const { isCloudinaryReady } = require("./config/cloudinary");
 const { connectDB, disconnectDB } = require("./config/db");
+const Booking = require("./models/booking");
 const User = require("./models/user");
 
 async function startServer() {
   try {
     await connectDB();
-    await User.init(); // wait for the indexes that keep emails and usernames unique
+    // Wait for the indexes that keep emails unique and prevent double bookings
+    await Promise.all([User.init(), Booking.init()]);
   } catch (err) {
     console.error("Could not set up MongoDB:", err.message);
     process.exit(1);

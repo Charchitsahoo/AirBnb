@@ -7,6 +7,7 @@
             <h1>Welcome, <%= host.displayName %></h1>
         </div>
         <div class="actions">
+            <a class="btn" href="/host/bookings">Reservations</a>
             <a class="btn" href="/host/listings">Manage listings</a>
             <a class="btn btn-primary" href="/listings/new"><%- icon("plus") %>Create New Listing</a>
         </div>
@@ -15,7 +16,23 @@
     <dl class="stats">
         <div class="panel"><dt>Total listings</dt><dd><%= totalListings %></dd></div>
         <div class="panel"><dt>Active listings</dt><dd><%= activeListings %></dd></div>
+        <div class="panel"><dt>Requests to answer</dt><dd><%= totalRequests %></dd></div>
+        <div class="panel"><dt>Upcoming stays</dt><dd><%= upcomingStays %></dd></div>
     </dl>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Requests to answer</h2>
+            <% if (totalRequests > 0) { %><a class="link" href="/host/bookings?show=pending">See all</a><% } %>
+        </div>
+        <% if (totalRequests === 0) { %>
+            <p class="muted">You're all caught up. New booking requests will show up here.</p>
+        <% } else { %>
+            <ul class="manage-list">
+                <% for (let booking of newestRequests) { %><%- include("../partials/reservation-row", { booking }) %><% } %>
+            </ul>
+        <% } %>
+    </section>
 
     <section class="section">
         <div class="section-header">

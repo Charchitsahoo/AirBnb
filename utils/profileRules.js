@@ -1,6 +1,9 @@
 // Checks for profile fields. All of these fields are optional, so blank is always fine.
 const MAX_URL_LENGTH = 2000;
 
+// What other people may see of an account: never the email or phone number
+const PUBLIC_USER_FIELDS = "username fullName profileImage bio createdAt";
+
 // Digits with spaces, brackets, dashes and an optional + in front, such as +91 98765 43210
 function isPhoneNumber(text) {
   if (text === "") return true;
@@ -20,4 +23,4 @@ function isWebUrl(text) {
   }
 }
 
-module.exports = { isPhoneNumber, isWebUrl };
+module.exports = { PUBLIC_USER_FIELDS, isPhoneNumber, isWebUrl };

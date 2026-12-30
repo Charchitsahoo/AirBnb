@@ -1,0 +1,38 @@
+<%- include("../partials/page-start", { title: "Your bookings" }) %>
+<div class="container">
+    <h1>Your bookings</h1>
+    <%- include("../partials/booking-tabs") %>
+
+    <% if (total === 0) { %>
+        <div class="empty-state">
+            <%- icon("calendar") %>
+            <% if (show) { %>
+                <h2>No <%= show %> bookings</h2>
+                <a class="btn" href="/bookings">See all bookings</a>
+            <% } else { %>
+                <h2>No bookings yet</h2>
+                <p class="muted">When you request a stay, it will show up here.</p>
+                <a class="btn btn-primary" href="/listings">Find a place</a>
+            <% } %>
+        </div>
+    <% } else { %>
+        <ul class="manage-list">
+            <% for (let booking of bookings) { %>
+                <li class="booking-row">
+                    <div class="photo"><%- include("../partials/photo", { url: booking.listing?.coverUrl, sizes: "110px" }) %></div>
+                    <div>
+                        <h2><a class="listing-link" href="/bookings/<%= booking.id %>"><%= booking.listing?.title || "A listing that was deleted" %></a></h2>
+                        <p><%= formatStay(booking.checkIn, booking.checkOut) %> <span class="muted">&middot; <%= count(booking.totalNights, "night") %> &middot; <%= count(booking.numberOfGuests, "guest") %></span></p>
+                        <% if (booking.host) { %><p class="muted">Hosted by <%= booking.host.displayName %></p><% } %>
+                    </div>
+                    <div class="booking-row-side">
+                        <%- include("../partials/status-badge", { status: booking.status }) %>
+                        <strong><%= formatPrice(booking.totalPrice) %></strong>
+                    </div>
+                </li>
+            <% } %>
+        </ul>
+        <%- include("../partials/pagination") %>
+    <% } %>
+</div>
+<%- include("../partials/page-end") %>

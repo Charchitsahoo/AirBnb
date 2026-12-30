@@ -1,4 +1,5 @@
 const express = require("express");
+const bookings = require("../controllers/bookings");
 const images = require("../controllers/images");
 const listings = require("../controllers/listings");
 const { isLoggedIn, isHost, isOwner } = require("../middleware/auth");
@@ -16,6 +17,10 @@ router.post("/", isLoggedIn, isHost, listings.create);
 
 // Anyone
 router.get("/:id", listings.show);
+
+// Anyone with an account, except the owner
+router.get("/:id/book", isLoggedIn, bookings.bookForm);
+router.post("/:id/book", isLoggedIn, bookings.create);
 
 // The listing's owner
 router.get("/:id/edit", isLoggedIn, isOwner, listings.editForm);

@@ -1,5 +1,9 @@
 <%- include("../partials/page-start", { title: listing.title, description: `${listing.title} in ${[listing.location, listing.country].filter(Boolean).join(", ")}` }) %>
-<% const place = [listing.location, listing.country].filter(Boolean).join(", "); %>
+<%
+    const place = [listing.location, listing.country].filter(Boolean).join(", ");
+    const canBeBooked = Boolean(!isOwner && host && listing.price != null);
+    const booked = upcoming.map(({ checkIn, checkOut }) => [toDateText(checkIn), toDateText(checkOut)]);
+%>
 <div class="container">
     <a class="back-link" href="<%= isOwner ? "/host/listings" : "/listings" %>"><%- icon("chevron-left") %><%= isOwner && currentUser.isHost ? "Your listings" : "All stays" %></a>
 
@@ -62,28 +66,29 @@
             <% } %>
         </div>
 
-        <aside class="booking panel" id="booking" aria-label="Price" data-trip data-price="<%= listing.price %>">
+        <aside class="booking panel" id="booking" aria-label="<%= canBeBooked ? "Book this place" : "Price" %>">
             <p class="booking-price"><%- include("../partials/price", { price: listing.price }) %></p>
-            <% if (listing.price != null) { %>
-                <div class="booking-fields">
-                    <label>Check-in <input name="checkIn" value="<%= trip.checkIn %>" type="date"></label>
-                    <label>Check-out <input name="checkOut" value="<%= trip.checkOut %>" type="date"></label>
-                    <label>Guests <%- include("../partials/guest-select", { guests: trip.guests }) %></label>
-                </div>
-                <button class="btn btn-block" type="button" disabled>Booking isn't available yet</button>
-                <div class="estimate" data-estimate aria-live="polite" hidden>
-                    <div><span data-nights></span><span data-total></span></div>
-                    <div><span>Estimated total</span><span data-total></span></div>
-                </div>
-                <p class="booking-note">Pick dates to estimate the total. Availability isn't checked.</p>
+            <% if (canBeBooked) { %>
+                <form method="GET" action="/listings/<%= listing.id %>/book" data-trip data-price="<%= listing.price %>" data-today="<%= today() %>" data-booked="<%= JSON.stringify(booked) %>">
+                    <%- include("../partials/booking-fields") %>
+                    <button class="btn btn-primary btn-block">Reserve</button>
+                    <p class="booking-note">You can check everything before you send your request.</p>
+                    <%- include("../partials/price-breakdown", { pricePerNight: listing.price, nights: 0, totalPrice: 0 }) %>
+                </form>
+            <% } else if (isOwner) { %>
+                <p class="muted">This is your place, so you can't book it yourself.</p>
+                <% if (currentUser.isHost) { %><a class="btn btn-block" href="/host/bookings">See reservations</a><% } %>
+            <% } else { %>
+                <p class="muted">This place can't be booked yet<%= host ? "" : ", because it doesn't have a host" %>.</p>
             <% } %>
+            <%- include("../partials/booked-dates") %>
         </aside>
     </div>
 </div>
 
 <div class="price-bar">
     <p><%- include("../partials/price", { price: listing.price }) %></p>
-    <% if (listing.price != null) { %><a class="btn btn-primary btn-small" href="#booking">Estimate total</a><% } %>
+    <% if (canBeBooked) { %><a class="btn btn-primary btn-small" href="#booking">Reserve</a><% } %>
 </div>
 
 <%- include("../partials/page-end") %>

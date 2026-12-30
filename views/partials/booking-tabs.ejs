@@ -1,0 +1,6 @@
+<%# One link for each status. Needs: tabs %>
+<nav class="tabs" aria-label="Filter by status">
+    <% for (let tab of tabs) { %>
+        <a class="tab" href="<%= tab.url %>" <%- tab.isCurrent ? 'aria-current="page"' : "" %>><%= capitalize(tab.label) %> <span class="tab-count"><%= tab.count %></span></a>
+    <% } %>
+</nav>

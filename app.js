@@ -5,6 +5,7 @@ const express = require("express");
 const methodOverride = require("method-override");
 const { sessionMiddleware } = require("./config/session");
 const authRoutes = require("./routes/auth");
+const bookingRoutes = require("./routes/bookings");
 const hostRoutes = require("./routes/host");
 const listingRoutes = require("./routes/listings");
 const pageRoutes = require("./routes/pages");
@@ -57,6 +58,7 @@ app.use(verifyCsrfToken); // needs the form data, so it comes after the lines ab
 app.use("/", pageRoutes);
 app.use("/", authRoutes);
 app.use("/listings", listingRoutes);
+app.use("/bookings", bookingRoutes);
 app.use("/profile", profileRoutes);
 app.use("/host", hostRoutes);
 

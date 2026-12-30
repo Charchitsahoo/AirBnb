@@ -1,0 +1,15 @@
+<%# A booking, as its host sees it. Goes inside <ul class="manage-list">.
+    Needs: booking, with its guest and listing %>
+<li class="booking-row">
+    <img class="avatar avatar-md" src="<%= booking.guest?.profileImageUrl || "/images/default-profile.svg" %>" alt="">
+    <div>
+        <h2><a class="listing-link" href="/bookings/<%= booking.id %>"><%= booking.guest?.displayName || "A former guest" %></a></h2>
+        <p><%= formatStay(booking.checkIn, booking.checkOut) %> <span class="muted">&middot; <%= count(booking.totalNights, "night") %> &middot; <%= count(booking.numberOfGuests, "guest") %></span></p>
+        <p class="muted"><%= booking.listing?.title || "A listing that was deleted" %></p>
+    </div>
+    <div class="booking-row-side">
+        <%- include("status-badge", { status: booking.status }) %>
+        <strong><%= formatPrice(booking.totalPrice) %></strong>
+    </div>
+    <% if (booking.status === "pending") { %><%- include("booking-answer", { booking }) %><% } %>
+</li>
