@@ -1,22 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error <%= status %> - Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("partials/navbar") %>
-    <h3>Error <%= status %></h3>
-    <p><%= message %></p>
-    <% if (details.length > 0) { %>
-        <ul>
-            <% for (let detail of details) { %>
-                <li><%= detail %></li>
-            <% } %>
-        </ul>
-    <% } %>
-    <a href="/listings">Back to all listings</a>
-</body>
-</html>
+<%- include("partials/page-start", { title: `Error ${status}` }) %>
+<div class="container container-narrow">
+    <div class="error-page">
+        <p class="error-code">Error <%= status %></p>
+        <h1><%= message %></h1>
+        <% if (details.length > 0) { %>
+            <ul class="message error">
+                <% for (let detail of details) { %>
+                    <li><%= detail %></li>
+                <% } %>
+            </ul>
+        <% } %>
+        <div class="actions">
+            <a class="btn btn-primary" href="/listings">Browse stays</a>
+            <a class="btn" href="/">Home page</a>
+        </div>
+    </div>
+</div>
+<%- include("partials/page-end") %>

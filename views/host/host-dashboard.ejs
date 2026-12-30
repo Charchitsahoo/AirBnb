@@ -1,41 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Host Dashboard - Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <% if (statusMessage) { %>
-        <p class="message success" role="status"><%= statusMessage %></p>
-    <% } %>
-    <h3>Host Dashboard</h3>
-    <div class="actions">
-        <img class="profile-photo" src="<%= host.profileImageUrl %>" alt="Your profile picture">
+<%- include("../partials/page-start", { title: "Host Dashboard" }) %>
+<div class="container">
+    <div class="welcome">
+        <img class="avatar avatar-md" src="<%= host.profileImageUrl %>" alt="Your profile picture">
         <div>
-            <div><%= host.displayName %></div>
-            <div>Total listings: <%= totalListings %></div>
-            <div>Active listings: <%= activeListings %></div>
+            <p class="muted">Host Dashboard</p>
+            <h1>Welcome, <%= host.displayName %></h1>
+        </div>
+        <div class="actions">
+            <a class="btn" href="/host/listings">Manage listings</a>
+            <a class="btn btn-primary" href="/listings/new"><%- icon("plus") %>Create New Listing</a>
         </div>
     </div>
 
-    <% if (totalListings === 0) { %>
-        <p>You have no listings yet. <a href="/listings/new">Create your first listing</a></p>
-    <% } else { %>
-        <div class="actions">
-            <a href="/host/listings">Manage your listings</a>
-            <a href="/listings/new">Create New Listing</a>
+    <dl class="stats">
+        <div class="panel"><dt>Total listings</dt><dd><%= totalListings %></dd></div>
+        <div class="panel"><dt>Active listings</dt><dd><%= activeListings %></dd></div>
+    </dl>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Recently added</h2>
+            <% if (totalListings > 0) { %><a class="link" href="/host/listings">See all</a><% } %>
         </div>
-        <h3>Recently Created</h3>
-        <ul class="listing-cards">
-            <% for (let listing of recentListings) { %>
-                <li>
-                    <%- include("../partials/listing-card", { listing }) %>
-                </li>
-            <% } %>
-        </ul>
-    <% } %>
-</body>
-</html>
+        <% if (totalListings === 0) { %>
+            <div class="empty-state">
+                <%- icon("home") %>
+                <h3>You have no listings yet</h3>
+                <p class="muted">Add your first place and it will show up here.</p>
+                <a class="btn" href="/listings/new">Create your first listing</a>
+            </div>
+        <% } else { %>
+            <ul class="listing-cards">
+                <% for (let listing of recentListings) { %>
+                    <li><%- include("../partials/listing-card", { listing }) %></li>
+                <% } %>
+            </ul>
+        <% } %>
+    </section>
+</div>
+<%- include("../partials/page-end") %>

@@ -1,0 +1,91 @@
+<%- include("../partials/page-start", { title: "Places to stay", bodyClass: "home", hideNavSearch: true }) %>
+<%
+    const HERO_PHOTO = "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop";
+    const HOST_PHOTO = "https://images.unsplash.com/photo-1586375300773-8384e3e4916f?auto=format&fit=crop";
+    const isHost = Boolean(currentUser?.isHost);
+%>
+<div class="container">
+    <section class="hero">
+        <%- include("../partials/photo", { url: HERO_PHOTO, sizes: "(max-width: 1280px) 92vw, 1200px", eager: true }) %>
+        <div class="hero-text">
+            <h1>Stays worth travelling for</h1>
+            <% if (total > 0) { %>
+                <p>Browse <%= count(total, "place") %> across <%= countries.length === 1 ? "one country" : `${countries.length} countries` %>.</p>
+            <% } else { %>
+                <p>Find a place to stay, or share one of your own.</p>
+            <% } %>
+        </div>
+    </section>
+    <form class="hero-search" method="GET" action="/listings" role="search">
+        <%- include("../partials/search-bar") %>
+    </form>
+
+    <% if (categories.length > 0) { %>
+        <nav class="home-categories categories" aria-label="Categories">
+            <% for (let category of categories) { %>
+                <a class="category" href="/listings?category=<%= category %>"><%- icon("category-" + category.toLowerCase()) %><%= categoryLabel(category) %></a>
+            <% } %>
+        </nav>
+    <% } %>
+
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <h2>New on Wanderlust</h2>
+                <p class="muted">The latest places from our hosts</p>
+            </div>
+            <% if (total > 0) { %><a class="link" href="/listings">See all stays</a><% } %>
+        </div>
+        <% if (newestListings.length > 0) { %>
+            <ul class="listing-cards">
+                <% for (let listing of newestListings) { %>
+                    <li><%- include("../partials/listing-card", { listing }) %></li>
+                <% } %>
+            </ul>
+        <% } else { %>
+            <div class="empty-state">
+                <%- icon("home") %>
+                <h3>There are no listings yet</h3>
+                <p class="muted">The first ones will show up here.</p>
+            </div>
+        <% } %>
+    </section>
+
+    <% if (destinations.length > 1) { %>
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h2>Browse by country</h2>
+                    <p class="muted">Where our places are</p>
+                </div>
+            </div>
+            <ul class="tiles <%= destinations.length === 5 ? "tiles-feature" : "" %>">
+                <% for (let { country, count: places, image } of destinations) { %>
+                    <li class="tile photo">
+                        <a href="/listings?country=<%= encodeURIComponent(country) %>">
+                            <%- include("../partials/photo", { url: image, sizes: "(max-width: 600px) 92vw, 600px" }) %>
+                            <div class="tile-text">
+                                <h3><%= country %></h3>
+                                <p><%= count(places, "stay") %></p>
+                            </div>
+                        </a>
+                    </li>
+                <% } %>
+            </ul>
+        </section>
+    <% } %>
+
+    <section class="section split">
+        <div class="split-text">
+            <h2><%= isHost ? "Have another place to share?" : "Share your place" %></h2>
+            <p class="muted"><%= isHost ? "Add it to your listings in a few minutes." : "List a spare room, a cabin or a whole villa. It's free, and you stay in control of the price and details." %></p>
+            <% if (isHost) { %>
+                <a class="btn btn-primary" href="/listings/new">Create New Listing</a>
+            <% } else { %>
+                <a class="btn btn-primary" href="/host/register">Become a Host</a>
+            <% } %>
+        </div>
+        <div class="photo"><%- include("../partials/photo", { url: HOST_PHOTO, sizes: "(max-width: 760px) 92vw, 600px" }) %></div>
+    </section>
+</div>
+<%- include("../partials/page-end") %>

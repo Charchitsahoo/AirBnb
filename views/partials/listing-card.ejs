@@ -1,14 +1,10 @@
-<%# Photo, title, place, category and price. Needs: listing %>
-<a href="/listings/<%= listing.id %>">
-    <img src="<%= listing.image.url %>" alt="" loading="lazy">
-    <%= listing.title %>
-</a>
-<div><%= [listing.location, listing.country].filter(Boolean).join(", ") %></div>
-<div><%= listing.category %></div>
-<div>
-    <% if (listing.price != null) { %>
-        &#8377; <%= listing.price.toLocaleString("en-IN") %>
-    <% } else { %>
-        Price not available
-    <% } %>
-</div>
+<%# One listing in a grid. Needs: listing. Optional: tripQuery, which keeps the chosen dates in the link %>
+<article class="card">
+    <div class="photo">
+        <%- include("photo", { url: listing.image.url, sizes: "(max-width: 600px) 92vw, (max-width: 960px) 45vw, 300px" }) %>
+        <% if (listing.category) { %><span class="badge"><%= categoryLabel(listing.category) %></span><% } %>
+    </div>
+    <h3 class="card-title"><a class="listing-link" href="/listings/<%= listing.id %><%= locals.tripQuery || "" %>"><%= listing.title %></a></h3>
+    <p class="card-place muted"><%= [listing.location, listing.country].filter(Boolean).join(", ") %></p>
+    <p class="card-price"><%- include("price", { price: listing.price }) %></p>
+</article>

@@ -1,8 +1,8 @@
 <%# Edit and Delete. Only show these to the owner. Needs: listing %>
 <div class="actions">
-    <a href="/listings/<%= listing.id %>/edit">Edit</a>
-    <form method="POST" action="/listings/<%= listing.id %>?_method=DELETE" onsubmit="return confirm('Delete this listing? This cannot be undone.')">
+    <a class="btn btn-small" href="/listings/<%= listing.id %>/edit"><%- icon("edit") %>Edit</a>
+    <form method="POST" action="/listings/<%= listing.id %>?_method=DELETE" data-confirm="“<%= listing.title %>” will be deleted. This cannot be undone.">
         <%- include("csrf") %>
-        <button>Delete</button>
+        <button class="btn btn-small btn-danger" data-loading="Deleting…"><%- icon("trash") %><span data-label>Delete</span></button>
     </form>
 </div>

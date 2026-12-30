@@ -1,0 +1,16 @@
+    </main>
+    <%- include("footer") %>
+
+    <%# Asks before something is deleted. Opened by forms with data-confirm="..." %>
+    <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+        <form method="dialog">
+            <h2 id="confirm-title">Are you sure?</h2>
+            <p class="muted" data-confirm-text></p>
+            <div class="actions">
+                <button class="btn" value="no">Cancel</button>
+                <button class="btn btn-danger" value="yes">Delete</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

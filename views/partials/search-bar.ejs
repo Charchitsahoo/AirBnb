@@ -1,0 +1,25 @@
+<%# Goes inside a <form method="GET" action="/listings">.
+    Needs: countries, for suggestions. Optional: search, the values to start with %>
+<% const values = locals.search || {}; %>
+<div class="searchbar" data-trip>
+    <label class="search-field search-where">
+        <span>Where</span>
+        <input name="location" value="<%= values.location %>" type="text" maxlength="100" placeholder="City or country" list="places">
+    </label>
+    <label class="search-field">
+        <span>Check-in</span>
+        <input name="checkIn" value="<%= values.checkIn %>" type="date">
+    </label>
+    <label class="search-field">
+        <span>Check-out</span>
+        <input name="checkOut" value="<%= values.checkOut %>" type="date">
+    </label>
+    <label class="search-field">
+        <span>Guests</span>
+        <%- include("guest-select", { guests: values.guests }) %>
+    </label>
+    <button class="btn btn-primary"><%- icon("search") %>Search</button>
+</div>
+<datalist id="places">
+    <% for (let country of countries) { %><option value="<%= country %>"></option><% } %>
+</datalist>

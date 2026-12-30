@@ -1,0 +1,36 @@
+<%- include("../partials/page-start", { title: "Help" }) %>
+<%
+    const topics = [
+        { id: "guests", title: "Finding a place", questions: [
+            ["How do I search for a stay?", "Type a city or country into the search bar, or pick a category. On the results page you can also filter by name, country and price, and sort by price."],
+            ["Can I book a stay?", "Not yet. You can pick dates to see an estimated total, but nothing is reserved and availability isn't checked."],
+            ["Why do the search dates not change the results?", "Hosts can't set their availability yet, so dates are only used to estimate the total price."],
+        ] },
+        { id: "hosting", title: "Hosting", questions: [
+            ["How do I become a host?", "Create an account, then choose Become a Host in the menu. It's free and takes one click."],
+            ["How do I change or remove a listing?", "Open Your listings from the menu, then choose Edit or Delete. Only you can change your own listings."],
+            ["What can guests see about me?", "Your name, profile picture, bio and the month you joined. Your email and phone number are never shown."],
+        ] },
+        { id: "account", title: "Your account", questions: [
+            ["How do I change my name, picture or bio?", "Open Profile from the menu and choose Edit profile."],
+            ["I forgot my password. What can I do?", "Password reset isn't available yet, so please keep your password somewhere safe."],
+        ] },
+    ];
+%>
+<div class="container container-narrow prose">
+    <h1>Help</h1>
+    <% for (let topic of topics) { %>
+        <section id="<%= topic.id %>">
+            <h2><%= topic.title %></h2>
+            <div class="faq">
+                <% for (let [question, answer] of topic.questions) { %>
+                    <details>
+                        <summary><%= question %><%- icon("chevron-down") %></summary>
+                        <p class="muted"><%= answer %></p>
+                    </details>
+                <% } %>
+            </div>
+        </section>
+    <% } %>
+</div>
+<%- include("../partials/page-end") %>

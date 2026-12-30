@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<%# The start of every page, up to where its own content begins. End the page with "page-end".
+    Needs:    title
+    Optional: description, bodyClass, hideNavSearch (when the page has its own search bar),
+              statusMessage and flashType ("success" or "notice") %>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Wanderlust</title>
+    <meta name="description" content="<%= locals.description || "Find a place to stay, or share your own, on Wanderlust." %>">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/main.js"></script>
+</head>
+<body class="<%= locals.bodyClass || "" %>">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <%- include("navbar") %>
+    <%- include("flash") %>
+    <main id="content">

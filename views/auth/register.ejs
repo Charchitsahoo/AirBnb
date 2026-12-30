@@ -1,29 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <h3>Create an Account</h3>
-    <form class="stacked-form" method="POST" action="/register">
-        <%- include("../partials/csrf") %>
-        <%- include("../partials/form-errors") %>
-
-        <label for="username">Username (letters, numbers, - and _)</label>
-        <input id="username" name="username" value="<%= username %>" type="text" minlength="3" maxlength="30" autocomplete="username" required />
-
-        <label for="email">Email</label>
-        <input id="email" name="email" value="<%= email %>" type="email" maxlength="254" autocomplete="email" required />
-
-        <label for="password">Password (at least 8 characters)</label>
-        <input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required />
-
-        <button>Register</button>
-    </form>
-    <p>Already have an account? <a href="/login">Login</a></p>
-</body>
-</html>
+<%- include("../partials/page-start", { title: "Register" }) %>
+<div class="container">
+    <div class="auth">
+        <div class="auth-form">
+            <h1>Create an Account</h1>
+            <p class="muted">It's free. You can start hosting whenever you like.</p>
+            <form class="form" method="POST" action="/register">
+                <%- include("../partials/csrf") %>
+                <%- include("../partials/form-errors") %>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" value="<%= username %>" type="text" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" aria-describedby="username-hint" required>
+                    <p class="hint" id="username-hint">Letters, numbers, - and _</p>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" value="<%= email %>" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
+                </div>
+                <%- include("../partials/password-field", { autocomplete: "new-password", isNew: true }) %>
+                <button class="btn btn-primary btn-block" data-loading="Creating your account…"><span data-label>Register</span></button>
+            </form>
+            <p>Already have an account? <a class="link" href="/login">Login</a></p>
+        </div>
+        <div class="photo"><%- include("../partials/photo", { url: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop", sizes: "520px", eager: true }) %></div>
+    </div>
+</div>
+<%- include("../partials/page-end") %>

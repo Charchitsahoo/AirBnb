@@ -1,8 +1,8 @@
 <%# Needs: page, totalPages, previousUrl, nextUrl %>
 <% if (totalPages > 1) { %>
-    <nav class="actions" aria-label="Pages">
-        <% if (previousUrl) { %><a href="<%= previousUrl %>">Previous</a><% } %>
-        <span>Page <%= page %> of <%= totalPages %></span>
-        <% if (nextUrl) { %><a href="<%= nextUrl %>">Next</a><% } %>
+    <nav class="pagination" aria-label="Pages">
+        <% if (previousUrl) { %><a class="btn" href="<%= previousUrl %>" rel="prev">Previous</a><% } %>
+        <span class="muted">Page <%= page %> of <%= totalPages %></span>
+        <% if (nextUrl) { %><a class="btn" href="<%= nextUrl %>" rel="next">Next</a><% } %>
     </nav>
 <% } %>

@@ -7,11 +7,15 @@ const { sessionMiddleware } = require("./config/session");
 const authRoutes = require("./routes/auth");
 const hostRoutes = require("./routes/host");
 const listingRoutes = require("./routes/listings");
+const pageRoutes = require("./routes/pages");
 const profileRoutes = require("./routes/profile");
 const requireDatabase = require("./middleware/requireDatabase");
 const { loadUser } = require("./middleware/auth");
 const { provideCsrfToken, verifyCsrfToken } = require("./middleware/csrf");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const viewHelpers = require("./utils/viewHelpers");
+const { DEFAULT_IMAGE_URL } = require("./utils/listingOptions");
+const { MAX_GUESTS } = require("./utils/trip");
 
 const app = express();
 
@@ -25,11 +29,9 @@ if (NODE_ENV === "production") {
 // What pages see if an error happens before we know who is logged in
 app.locals.currentUser = null;
 
-app.use(express.static(path.join(__dirname, "public"))); // CSS, images and other static files
+Object.assign(app.locals, viewHelpers, { DEFAULT_IMAGE_URL, MAX_GUESTS }); // available in every page
 
-app.get("/", (req, res) => {
-  res.send("Hi, I am the root");
-});
+app.use(express.static(path.join(__dirname, "public"))); // CSS, images and other static files
 
 // Everything below needs the database, because sessions are stored there
 app.use(requireDatabase);
@@ -42,6 +44,7 @@ app.use(express.json()); // JSON request bodies
 app.use(methodOverride("_method")); // lets HTML forms send PUT and DELETE with ?_method=PUT
 app.use(verifyCsrfToken); // needs the form data, so it comes after the lines above
 
+app.use("/", pageRoutes);
 app.use("/", authRoutes);
 app.use("/listings", listingRoutes);
 app.use("/profile", profileRoutes);

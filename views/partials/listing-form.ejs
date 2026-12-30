@@ -1,0 +1,101 @@
+<%# The form on the "new" and "edit" pages, with a preview of the listing's card.
+    Needs: listing, categories, countries, errors, action, submitLabel, loadingLabel, cancelUrl %>
+<% const imageUrl = listing.image?.url || ""; %>
+<div class="form-layout">
+    <form class="form" method="POST" action="<%= action %>" data-listing-form>
+        <%- include("csrf") %>
+        <%- include("form-errors") %>
+
+        <section class="form-section">
+            <div class="form-section-title">
+                <h2>About your place</h2>
+                <p class="muted">What guests read first.</p>
+            </div>
+            <div class="field">
+                <label for="title">Title</label>
+                <input id="title" name="title" value="<%= listing.title %>" type="text" maxlength="100" placeholder="Quiet cottage by the lake" required>
+            </div>
+            <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <% for (let category of categories) { %>
+                        <option value="<%= category %>" <%= category === (listing.category || "Other") ? "selected" : "" %>><%= categoryLabel(category) %></option>
+                    <% } %>
+                </select>
+            </div>
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="7" maxlength="2000" placeholder="The rooms, the view, what's nearby, and anything guests should know" required><%= listing.description %></textarea>
+                <p class="hint"><span>Up to 2,000 characters</span><span data-counter="description"></span></p>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="form-section-title">
+                <h2>Photo</h2>
+                <p class="muted">A bright, wide photo works best.</p>
+            </div>
+            <div class="field">
+                <label for="image">Photo address (URL)</label>
+                <input id="image" name="image[url]" value="<%= imageUrl %>" type="url" placeholder="https://example.com/my-place.jpg">
+                <p class="hint">Leave this blank to use a default picture.</p>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="form-section-title">
+                <h2>Location</h2>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="location">City or area</label>
+                    <input id="location" name="location" value="<%= listing.location %>" type="text" maxlength="100" placeholder="Manali" required>
+                </div>
+                <div class="field">
+                    <label for="country">Country</label>
+                    <select id="country" name="country" autocomplete="country-name" required>
+                        <option value="">Choose a country</option>
+                        <%# Keeps a country that was saved before this list existed %>
+                        <% if (listing.country && !countries.includes(listing.country)) { %>
+                            <option selected><%= listing.country %></option>
+                        <% } %>
+                        <% for (let country of countries) { %>
+                            <option <%= country === listing.country ? "selected" : "" %>><%= country %></option>
+                        <% } %>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="form-section-title">
+                <h2>Price</h2>
+            </div>
+            <div class="field">
+                <label for="price">Price per night</label>
+                <div class="input-group">
+                    <span class="input-prefix" aria-hidden="true">&#8377;</span>
+                    <input id="price" name="price" value="<%= listing.price %>" type="number" min="0" max="10000000" step="any" inputmode="decimal" placeholder="2500" required>
+                </div>
+            </div>
+        </section>
+
+        <div class="actions">
+            <button class="btn btn-primary" data-loading="<%= loadingLabel %>"><span data-label><%= submitLabel %></span></button>
+            <a class="btn" href="<%= cancelUrl %>">Cancel</a>
+        </div>
+    </form>
+
+    <aside class="preview" data-listing-preview aria-hidden="true">
+        <h2>Preview</h2>
+        <div class="panel card">
+            <div class="photo">
+                <img src="<%= imageUrl || DEFAULT_IMAGE_URL %>" data-preview-of="image" data-blank="<%= DEFAULT_IMAGE_URL %>" alt="">
+                <span class="badge" data-preview="category"></span>
+            </div>
+            <h3 class="card-title" data-preview="title"></h3>
+            <p class="card-place muted" data-preview="place"></p>
+            <p class="card-price"><strong data-preview="price"></strong> <span class="muted">per night</span></p>
+        </div>
+    </aside>
+</div>

@@ -1,0 +1,11 @@
+<%# The message shown after something worked, or when a login is needed. Optional: statusMessage, flashType %>
+<% if (locals.statusMessage) { %>
+    <% const type = locals.flashType || "success"; %>
+    <div class="flash container" data-flash>
+        <div class="message <%= type %>" role="status">
+            <%- icon(type === "success" ? "check" : "info") %>
+            <span><%= statusMessage %></span>
+            <button class="message-close" type="button" aria-label="Close message"><%- icon("close") %></button>
+        </div>
+    </div>
+<% } %>

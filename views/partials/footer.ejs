@@ -1,0 +1,38 @@
+<footer class="footer">
+    <div class="footer-columns container">
+        <div class="footer-brand">
+            <a class="brand" href="/"><%- icon("logo") %>Wanderlust</a>
+            <p class="muted">A place to find somewhere to stay, and to share a place of your own.</p>
+        </div>
+        <div>
+            <h2>Explore</h2>
+            <ul>
+                <li><a href="/listings">All stays</a></li>
+                <li><a href="/listings?sort=price-asc">Lowest price first</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2>Hosting</h2>
+            <ul>
+                <% if (currentUser?.isHost) { %>
+                    <li><a href="/host/dashboard">Host Dashboard</a></li>
+                    <li><a href="/listings/new">Create New Listing</a></li>
+                <% } else { %>
+                    <li><a href="/host/register">Become a Host</a></li>
+                    <li><a href="/help#hosting">How hosting works</a></li>
+                <% } %>
+            </ul>
+        </div>
+        <div>
+            <h2>Support</h2>
+            <ul>
+                <li><a href="/help">Help</a></li>
+                <li><a href="/privacy">Privacy</a></li>
+                <li><a href="/terms">Terms</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="container">
+        <p class="footer-bottom">&copy; <%= new Date().getFullYear() %> Wanderlust</p>
+    </div>
+</footer>

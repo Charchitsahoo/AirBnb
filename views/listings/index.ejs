@@ -1,71 +1,105 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <% if (statusMessage) { %>
-        <p class="message success" role="status"><%= statusMessage %></p>
-    <% } %>
+<%- include("../partials/page-start", { title: "Stays", hideNavSearch: true }) %>
+<%
+    const panelFilters = [search.title, search.country, search.minPrice, search.maxPrice].filter(Boolean).length;
+    const heading = search.category ? categoryLabel(search.category) : isSearching ? "Search results" : "All stays";
+%>
+<div class="container">
+    <form method="GET" action="/listings" role="search">
+        <%- include("../partials/search-bar") %>
+        <% if (search.category) { %><input type="hidden" name="category" value="<%= search.category %>"><% } %>
 
-    <h3>All Listings</h3>
+        <nav class="results-categories categories" aria-label="Categories">
+            <a class="category" href="<%= allCategoriesUrl %>" <%- search.category ? "" : 'aria-current="page"' %>><%- icon("globe") %>All stays</a>
+            <% for (let { category, url } of categoryLinks) { %>
+                <a class="category" href="<%= url %>" <%- category === search.category ? 'aria-current="page"' : "" %>><%- icon("category-" + category.toLowerCase()) %><%= categoryLabel(category) %></a>
+            <% } %>
+        </nav>
 
-    <form class="search-form" method="GET" action="/listings">
-        <label>Title <input name="title" value="<%= search.title %>" type="text" maxlength="100"></label>
-        <label>Location <input name="location" value="<%= search.location %>" type="text" maxlength="100"></label>
-        <label>Country
-            <select name="country">
-                <option value="">Any</option>
-                <% for (let country of countries) { %>
-                    <option <%= country === search.country ? "selected" : "" %>><%= country %></option>
-                <% } %>
-            </select>
-        </label>
-        <label>Category
-            <select name="category">
-                <option value="">Any</option>
-                <% for (let category of categories) { %>
-                    <option <%= category === search.category ? "selected" : "" %>><%= category %></option>
-                <% } %>
-            </select>
-        </label>
-        <label>Min price <input name="minPrice" value="<%= search.minPrice %>" type="number" min="0" step="any"></label>
-        <label>Max price <input name="maxPrice" value="<%= search.maxPrice %>" type="number" min="0" step="any"></label>
-        <label>Sort by
-            <select name="sort">
-                <option value="">Newest</option>
-                <option value="price-asc" <%= search.sort === "price-asc" ? "selected" : "" %>>Price: low to high</option>
-                <option value="price-desc" <%= search.sort === "price-desc" ? "selected" : "" %>>Price: high to low</option>
-            </select>
-        </label>
-        <div class="actions">
-            <button>Search</button>
-            <a href="/listings">Clear</a>
+        <div class="toolbar">
+            <div>
+                <h1><%= heading %></h1>
+                <p class="results-count muted"><%= count(total, "stay") %></p>
+            </div>
+            <div class="toolbar-controls">
+                <details class="filters" data-menu>
+                    <summary class="btn btn-small"><%- icon("sliders") %>Filters<%= panelFilters ? ` (${panelFilters})` : "" %></summary>
+                    <div class="filters-panel">
+                        <div class="field">
+                            <label for="filter-title">Name contains</label>
+                            <input id="filter-title" name="title" value="<%= search.title %>" type="text" maxlength="100">
+                        </div>
+                        <div class="field">
+                            <label for="filter-country">Country</label>
+                            <select id="filter-country" name="country">
+                                <option value="">Any country</option>
+                                <% for (let country of countries) { %>
+                                    <option <%= country === search.country ? "selected" : "" %>><%= country %></option>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="filter-min">Min price (&#8377;)</label>
+                                <input id="filter-min" name="minPrice" value="<%= search.minPrice %>" type="number" min="0" step="any" inputmode="decimal">
+                            </div>
+                            <div class="field">
+                                <label for="filter-max">Max price (&#8377;)</label>
+                                <input id="filter-max" name="maxPrice" value="<%= search.maxPrice %>" type="number" min="0" step="any" inputmode="decimal">
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <a class="link" href="/listings">Clear all</a>
+                            <button class="btn btn-primary btn-small">Show results</button>
+                        </div>
+                    </div>
+                </details>
+                <select class="sort-select" name="sort" aria-label="Sort by" data-submit-on-change>
+                    <option value="">Newest first</option>
+                    <option value="price-asc" <%= search.sort === "price-asc" ? "selected" : "" %>>Price: low to high</option>
+                    <option value="price-desc" <%= search.sort === "price-desc" ? "selected" : "" %>>Price: high to low</option>
+                </select>
+            </div>
         </div>
     </form>
 
-    <% for (let notice of notices) { %>
-        <p class="message error" role="alert"><%= notice %></p>
+    <% if (activeFilters.length > 0) { %>
+        <ul class="chips" aria-label="Active filters">
+            <% for (let filter of activeFilters) { %>
+                <li><a class="chip" href="<%= filter.removeUrl %>" aria-label="Remove filter: <%= filter.label %>"><%= filter.label %><%- icon("close") %></a></li>
+            <% } %>
+        </ul>
+    <% } %>
+
+    <% if (notices.length > 0 || tripQuery) { %>
+        <div class="results-messages">
+            <% for (let notice of notices) { %>
+                <p class="message error" role="alert"><%- icon("alert") %><%= notice %></p>
+            <% } %>
+            <% if (tripQuery) { %>
+                <p class="message notice"><%- icon("info") %>Your dates and guests are used to estimate the total on each stay. They don't filter these results, because availability isn't checked yet.</p>
+            <% } %>
+        </div>
     <% } %>
 
     <% if (total === 0) { %>
-        <p><%= isSearching ? "No listings match your search." : "There are no listings yet." %></p>
+        <div class="empty-state">
+            <%- icon("search") %>
+            <% if (isSearching) { %>
+                <h2>No listings match your search</h2>
+                <p class="muted">Try another place, or remove a filter.</p>
+                <a class="btn" href="/listings">See all stays</a>
+            <% } else { %>
+                <h2>There are no listings yet</h2>
+                <p class="muted">New places will show up here.</p>
+            <% } %>
+        </div>
     <% } else { %>
-        <p><%= total %> <%= total === 1 ? "listing" : "listings" %></p>
+        <ul class="listing-cards">
+            <% for (let listing of allListings) { %>
+                <li><%- include("../partials/listing-card", { listing }) %></li>
+            <% } %>
+        </ul>
+        <%- include("../partials/pagination") %>
     <% } %>
-
-    <ul class="listing-cards">
-        <% for (let listing of allListings) { %>
-            <li>
-                <%- include("../partials/listing-card", { listing }) %>
-            </li>
-        <% } %>
-    </ul>
-
-    <%- include("../partials/pagination") %>
-</body>
-</html>
+</div>
+<%- include("../partials/page-end") %>

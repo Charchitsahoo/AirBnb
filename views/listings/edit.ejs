@@ -1,19 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <h3>Edit Listing</h3>
-    <form class="stacked-form" method="POST" action="/listings/<%= id %>?_method=PUT">
-        <%- include("../partials/csrf") %>
-        <%- include("../partials/listing-fields") %>
-        <button>Save</button>
-    </form>
-    <a href="/listings/<%= id %>">Cancel</a>
-</body>
-</html>
+<%- include("../partials/page-start", { title: "Edit Listing" }) %>
+<div class="container">
+    <div class="page-title">
+        <h1>Edit Listing</h1>
+        <p class="muted">Changes show on your listing as soon as you save.</p>
+    </div>
+    <%- include("../partials/listing-form", {
+        action: `/listings/${id}?_method=PUT`,
+        submitLabel: "Save changes",
+        loadingLabel: "Saving…",
+        cancelUrl: `/listings/${id}`,
+    }) %>
+</div>
+<%- include("../partials/page-end") %>

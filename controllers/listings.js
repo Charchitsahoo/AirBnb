@@ -1,13 +1,19 @@
 // Express 5 passes errors thrown in async functions to the error handler,
 // so these don't need try/catch.
 const Listing = require("../models/listing");
+const User = require("../models/user");
 const toText = require("../utils/toText");
 const getValidationMessages = require("../utils/validationMessages");
 const findListing = require("../utils/findListing");
 const getListingPage = require("../utils/listingPage");
 const STATUS_MESSAGES = require("../utils/statusMessages");
+const COUNTRIES = require("../utils/countries");
 const { CATEGORIES } = require("../utils/listingOptions");
-const { parseSearch, buildPageUrl } = require("../utils/listingSearch");
+const { parseSearch, buildSearchUrl, describeFilters } = require("../utils/listingSearch");
+const { parseTrip, toTripQuery } = require("../utils/trip");
+
+const FORM_CHOICES = { categories: CATEGORIES, countries: COUNTRIES };
+const PUBLIC_HOST_FIELDS = "username fullName profileImage bio createdAt"; // never email or phone
 
 // Picks out only the fields a visitor may set. The owner is never one of them.
 function getListingData(body = {}) {
@@ -26,30 +32,40 @@ function getListingData(body = {}) {
 async function index(req, res) {
   const { values, filter, sort, page: requestedPage, notices } = parseSearch(req.query);
 
-  const [{ listings: allListings, total, page, totalPages }, countries] = await Promise.all([
+  const [result, countries, usedCategories] = await Promise.all([
     getListingPage(filter, sort, requestedPage),
     Listing.distinct("country"),
+    Listing.distinct("category"),
   ]);
+  const { listings: allListings, total, page, totalPages } = result;
+
+  // Only categories that have listings, plus a link for each that keeps the rest of the search
+  const categoryLinks = CATEGORIES.filter((category) => usedCategories.includes(category)).map(
+    (category) => ({ category, url: buildSearchUrl(values, { category }) })
+  );
 
   res.render("listings/index", {
     allListings,
     total,
     page,
     totalPages,
-    previousUrl: page > 1 ? buildPageUrl(values, page - 1) : null,
-    nextUrl: page < totalPages ? buildPageUrl(values, page + 1) : null,
+    previousUrl: page > 1 ? buildSearchUrl(values, { page: page - 1 }) : null,
+    nextUrl: page < totalPages ? buildSearchUrl(values, { page: page + 1 }) : null,
     search: values,
     isSearching: Object.keys(filter).length > 0,
+    activeFilters: describeFilters(values),
+    tripQuery: toTripQuery(values),
     notices,
     countries: countries.filter(Boolean),
-    categories: CATEGORIES,
+    categoryLinks,
+    allCategoriesUrl: buildSearchUrl(values, { category: "" }),
     statusMessage: STATUS_MESSAGES.get(req.query.status),
   });
 }
 
 // GET /listings/new
 function newForm(req, res) {
-  res.render("listings/new", { listing: {}, categories: CATEGORIES, errors: [] });
+  res.render("listings/new", { ...FORM_CHOICES, listing: {}, errors: [] });
 }
 
 // POST /listings
@@ -61,8 +77,8 @@ async function create(req, res) {
   if (error) {
     // Show the form again with what was typed
     return res.status(400).render("listings/new", {
+      ...FORM_CHOICES,
       listing: data,
-      categories: CATEGORIES,
       errors: getValidationMessages(error),
     });
   }
@@ -74,8 +90,13 @@ async function create(req, res) {
 // GET /listings/:id
 async function show(req, res) {
   const listing = await findListing(req.params.id);
+  // Sample listings have no owner, and an owner's account may be gone
+  const host = listing.owner ? await User.findById(listing.owner).select(PUBLIC_HOST_FIELDS) : null;
+
   res.render("listings/show", {
     listing,
+    host,
+    trip: parseTrip(req.query),
     isOwner: listing.isOwnedBy(req.user),
     statusMessage: STATUS_MESSAGES.get(req.query.status),
   });
@@ -84,12 +105,7 @@ async function show(req, res) {
 // GET /listings/:id/edit
 function editForm(req, res) {
   const { listing } = req; // loaded by isOwner
-  res.render("listings/edit", {
-    id: listing.id,
-    listing,
-    categories: CATEGORIES,
-    errors: [],
-  });
+  res.render("listings/edit", { ...FORM_CHOICES, id: listing.id, listing, errors: [] });
 }
 
 // PUT /listings/:id
@@ -104,9 +120,9 @@ async function update(req, res) {
   const error = listing.validateSync();
   if (error) {
     return res.status(400).render("listings/edit", {
+      ...FORM_CHOICES,
       id: listing.id,
       listing: data,
-      categories: CATEGORIES,
       errors: getValidationMessages(error),
     });
   }

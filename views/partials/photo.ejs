@@ -1,0 +1,5 @@
+<%# A photo that loads at the right size for the screen.
+    Needs:    url, sizes (how wide it is shown, as in the "sizes" attribute of <img>)
+    Optional: alt, eager (for photos at the top of a page) %>
+<% const widths = photoSizes(url, [360, 720, 1080, 1600]); %>
+<img src="<%= photoUrl(url, 720) || "/images/no-photo.svg" %>" <% if (widths) { %>srcset="<%= widths %>" sizes="<%= sizes %>"<% } %> alt="<%= locals.alt || "" %>" <%- locals.eager ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">

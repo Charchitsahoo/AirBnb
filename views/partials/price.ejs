@@ -1,0 +1,2 @@
+<%# Needs: price, which can be missing on very old listings %>
+<% if (price != null) { %><strong><%= formatPrice(price) %></strong> <span class="muted">per night</span><% } else { %><span class="muted">Price not available</span><% } %>

@@ -1,35 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Profile - Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <h3>Edit Profile</h3>
-    <form class="stacked-form" method="POST" action="/profile?_method=PUT">
+<%- include("../partials/page-start", { title: "Edit Profile" }) %>
+<div class="container container-narrow">
+    <div class="page-title">
+        <h1>Edit Profile</h1>
+        <p class="muted">Your name, picture and bio are shown on your listings.</p>
+    </div>
+    <form class="form" method="POST" action="/profile?_method=PUT">
         <%- include("../partials/csrf") %>
         <%- include("../partials/form-errors") %>
 
-        <label for="fullName">Full name</label>
-        <input id="fullName" name="fullName" value="<%= profile.fullName %>" type="text" maxlength="100" autocomplete="name" />
+        <section class="form-section">
+            <h2>Public details</h2>
+            <div class="avatar-field">
+                <img class="avatar avatar-lg" src="<%= currentUser.profileImageUrl %>" data-preview-of="profileImage" data-blank="/images/default-profile.svg" alt="">
+                <div class="field">
+                    <label for="profileImage">Profile image URL</label>
+                    <input id="profileImage" name="profileImage" value="<%= profile.profileImage %>" type="url" maxlength="2000" placeholder="https://example.com/me.jpg">
+                    <p class="hint">Leave this blank for the default picture.</p>
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="fullName">Full name</label>
+                    <input id="fullName" name="fullName" value="<%= profile.fullName %>" type="text" maxlength="100" autocomplete="name">
+                </div>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" value="<%= profile.username %>" type="text" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" required>
+                    <p class="hint">Letters, numbers, - and _</p>
+                </div>
+            </div>
+            <div class="field">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" rows="5" maxlength="500" placeholder="A few words about you"><%= profile.bio %></textarea>
+                <p class="hint"><span>Up to 500 characters</span><span data-counter="bio"></span></p>
+            </div>
+        </section>
 
-        <label for="username">Username (letters, numbers, - and _)</label>
-        <input id="username" name="username" value="<%= profile.username %>" type="text" minlength="3" maxlength="30" autocomplete="username" required />
+        <section class="form-section">
+            <h2>Private details</h2>
+            <div class="field">
+                <label for="phoneNumber">Phone number</label>
+                <input id="phoneNumber" name="phoneNumber" value="<%= profile.phoneNumber %>" type="tel" maxlength="30" autocomplete="tel" placeholder="+91 98765 43210">
+                <p class="hint">Only you can see it.</p>
+            </div>
+        </section>
 
-        <label for="phoneNumber">Phone number (only you can see it)</label>
-        <input id="phoneNumber" name="phoneNumber" value="<%= profile.phoneNumber %>" type="tel" maxlength="30" autocomplete="tel" />
-
-        <label for="profileImage">Profile image URL (leave blank for the default picture)</label>
-        <input id="profileImage" name="profileImage" value="<%= profile.profileImage %>" type="url" maxlength="2000" />
-
-        <label for="bio">Bio</label>
-        <textarea id="bio" name="bio" rows="5" maxlength="500"><%= profile.bio %></textarea>
-
-        <button>Save</button>
+        <div class="actions">
+            <button class="btn btn-primary" data-loading="Saving…"><span data-label>Save changes</span></button>
+            <a class="btn" href="/profile">Cancel</a>
+        </div>
     </form>
-    <a href="/profile">Cancel</a>
-</body>
-</html>
+</div>
+<%- include("../partials/page-end") %>

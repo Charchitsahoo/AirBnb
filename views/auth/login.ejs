@@ -1,29 +1,22 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <% if (statusMessage) { %>
-        <p class="message notice" role="status"><%= statusMessage %></p>
-    <% } %>
-    <h3>Login</h3>
-    <form class="stacked-form" method="POST" action="/login">
-        <%- include("../partials/csrf") %>
-        <%- include("../partials/form-errors") %>
-
-        <label for="email">Email</label>
-        <input id="email" name="email" value="<%= email %>" type="email" autocomplete="email" required />
-
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required />
-
-        <button>Login</button>
-    </form>
-    <p>New here? <a href="/register">Register</a></p>
-</body>
-</html>
+<%- include("../partials/page-start", { title: "Login", flashType: "notice" }) %>
+<div class="container">
+    <div class="auth">
+        <div class="auth-form">
+            <h1>Welcome back</h1>
+            <p class="muted">Log in to manage your profile and listings.</p>
+            <form class="form" method="POST" action="/login">
+                <%- include("../partials/csrf") %>
+                <%- include("../partials/form-errors") %>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" value="<%= email %>" type="email" autocomplete="email" placeholder="you@example.com" required>
+                </div>
+                <%- include("../partials/password-field", { autocomplete: "current-password" }) %>
+                <button class="btn btn-primary btn-block" data-loading="Logging in…"><span data-label>Login</span></button>
+            </form>
+            <p>New here? <a class="link" href="/register">Register</a></p>
+        </div>
+        <div class="photo"><%- include("../partials/photo", { url: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop", sizes: "520px", eager: true }) %></div>
+    </div>
+</div>
+<%- include("../partials/page-end") %>

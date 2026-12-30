@@ -1,33 +1,103 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <% if (statusMessage) { %>
-        <p class="message success" role="status"><%= statusMessage %></p>
-    <% } %>
-    <h3>Listing Details:</h3>
-    <img class="listing-photo" src="<%= listing.image.url %>" alt="<%= listing.title %>">
-    <ul>
-        <li><%= listing.title %></li>
-        <li><%= listing.description %></li>
-        <% if (listing.price != null) { %>
-            <li>&#8377; <%= listing.price.toLocaleString("en-IN") %></li>
-        <% } else { %>
-            <li>Price not available</li>
-        <% } %>
-        <li><%= listing.location %></li>
-        <li><%= listing.country %></li>
-        <li>Category: <%= listing.category %></li>
-    </ul>
-    <% if (isOwner) { %>
-        <%- include("../partials/owner-actions") %>
-    <% } %>
-    <a href="/listings">Back to all listings</a>
-</body>
-</html>
+<%- include("../partials/page-start", { title: listing.title, description: `${listing.title} in ${[listing.location, listing.country].filter(Boolean).join(", ")}` }) %>
+<% const place = [listing.location, listing.country].filter(Boolean).join(", "); %>
+<div class="container">
+    <a class="back-link" href="<%= isOwner ? "/host/listings" : "/listings" %>"><%- icon("chevron-left") %><%= isOwner && currentUser.isHost ? "Your listings" : "All stays" %></a>
+
+    <div class="section-header">
+        <div>
+            <h1><%= listing.title %></h1>
+            <div class="listing-meta">
+                <% if (place) { %><span><%- icon("pin") %><%= place %></span><% } %>
+                <% if (listing.category) { %><span class="badge"><%= categoryLabel(listing.category) %></span><% } %>
+            </div>
+        </div>
+        <% if (isOwner) { %><%- include("../partials/owner-actions") %><% } %>
+    </div>
+
+    <div class="gallery">
+        <div class="photo">
+            <%- include("../partials/photo", { url: listing.image.url, sizes: "(max-width: 1280px) 92vw, 1200px", alt: listing.title, eager: true }) %>
+        </div>
+        <button class="btn btn-small gallery-open" type="button" data-open-dialog="photo-dialog"><%- icon("image") %>View photo</button>
+    </div>
+
+    <div class="listing-columns">
+        <div class="listing-body">
+            <section>
+                <% if (host) { %>
+                    <div class="host-row">
+                        <img class="avatar avatar-md" src="<%= host.profileImageUrl %>" alt="">
+                        <div>
+                            <h2>Hosted by <%= host.displayName %></h2>
+                            <p class="muted">On Wanderlust since <%= formatMonth(host.createdAt) %></p>
+                        </div>
+                    </div>
+                    <% if (host.bio) { %><p class="host-bio user-text"><%= host.bio %></p><% } %>
+                <% } else { %>
+                    <p class="muted">This listing doesn't have a host yet.</p>
+                <% } %>
+            </section>
+
+            <section>
+                <h2>About this place</h2>
+                <p class="user-text"><%= listing.description || "No description yet." %></p>
+            </section>
+
+            <section>
+                <h2>Property details</h2>
+                <dl class="facts">
+                    <div><%- icon("category-" + (listing.category || "Other").toLowerCase()) %><dt>Type of stay</dt><dd><%= categoryLabel(listing.category || "Other") %></dd></div>
+                    <% if (listing.location) { %><div><%- icon("pin") %><dt>City or area</dt><dd><%= listing.location %></dd></div><% } %>
+                    <% if (listing.country) { %><div><%- icon("globe") %><dt>Country</dt><dd><%= listing.country %></dd></div><% } %>
+                    <% if (listing.createdAt) { %><div><%- icon("calendar") %><dt>Listed</dt><dd><%= formatMonth(listing.createdAt) %></dd></div><% } %>
+                </dl>
+            </section>
+
+            <% if (place) { %>
+                <section>
+                    <h2>Where you'll be</h2>
+                    <div class="place">
+                        <div>
+                            <p><strong><%= place %></strong></p>
+                            <p class="muted">The exact address isn't shown here.</p>
+                        </div>
+                        <a class="btn btn-small" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(place) %>" target="_blank" rel="noopener noreferrer">Open in Google Maps<%- icon("external") %></a>
+                    </div>
+                </section>
+            <% } %>
+        </div>
+
+        <aside class="booking panel" id="booking" aria-label="Price" data-trip data-price="<%= listing.price %>">
+            <p class="booking-price"><%- include("../partials/price", { price: listing.price }) %></p>
+            <% if (listing.price != null) { %>
+                <div class="booking-fields">
+                    <label>Check-in <input name="checkIn" value="<%= trip.checkIn %>" type="date"></label>
+                    <label>Check-out <input name="checkOut" value="<%= trip.checkOut %>" type="date"></label>
+                    <label>Guests <%- include("../partials/guest-select", { guests: trip.guests }) %></label>
+                </div>
+                <button class="btn btn-block" type="button" disabled>Booking isn't available yet</button>
+                <div class="estimate" data-estimate aria-live="polite" hidden>
+                    <div><span data-nights></span><span data-total></span></div>
+                    <div><span>Estimated total</span><span data-total></span></div>
+                </div>
+                <p class="booking-note">Pick dates to estimate the total. Availability isn't checked.</p>
+            <% } %>
+        </aside>
+    </div>
+</div>
+
+<div class="price-bar">
+    <p><%- include("../partials/price", { price: listing.price }) %></p>
+    <% if (listing.price != null) { %><a class="btn btn-primary btn-small" href="#booking">Estimate total</a><% } %>
+</div>
+
+<dialog class="photo-dialog" id="photo-dialog" aria-label="Photo">
+    <div class="photo-dialog-bar">
+        <span><%= listing.title %></span>
+        <button class="photo-dialog-button" type="button" aria-label="Close" data-close-dialog><%- icon("close") %></button>
+    </div>
+    <div class="photo-dialog-stage">
+        <%- include("../partials/photo", { url: listing.image.url, sizes: "100vw", alt: listing.title }) %>
+    </div>
+</dialog>
+<%- include("../partials/page-end") %>

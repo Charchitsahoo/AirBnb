@@ -1,8 +1,11 @@
 // Turns the search form's query string into a MongoDB query
 const { CATEGORIES } = require("./listingOptions");
 const toText = require("./toText");
+const { parseTrip } = require("./trip");
+const { formatPrice } = require("./viewHelpers");
 
 const FIELDS = ["title", "location", "country", "category", "minPrice", "maxPrice", "sort"];
+const TRIP_FIELDS = ["checkIn", "checkOut", "guests"]; // kept in links, but not used to filter
 
 // _id breaks ties, so a listing never appears on two pages
 const SORTS = new Map([
@@ -28,11 +31,16 @@ function parseSearch(query) {
   for (const field of FIELDS) {
     values[field] = toText(query[field]).slice(0, 100);
   }
+  Object.assign(values, parseTrip(query));
   const filter = {};
   const notices = [];
 
   if (values.title) filter.title = containsText(values.title);
-  if (values.location) filter.location = containsText(values.location);
+  if (values.location) {
+    // People type either a town or a country into the search bar
+    const place = containsText(values.location);
+    filter.$or = [{ location: place }, { country: place }];
+  }
   if (values.country) filter.country = values.country;
 
   if (CATEGORIES.includes(values.category)) {
@@ -72,14 +80,28 @@ function parseSearch(query) {
   };
 }
 
-// Link to another page of the same search
-function buildPageUrl(values, page) {
+// Link to the same search with something changed, such as { page: 2 } or { country: "" }
+function buildSearchUrl(values, changes) {
+  const all = { ...values, ...changes };
   const params = new URLSearchParams();
-  for (const field of FIELDS) {
-    if (values[field]) params.set(field, values[field]);
+  for (const field of [...FIELDS, ...TRIP_FIELDS, "page"]) {
+    if (all[field]) params.set(field, all[field]);
   }
-  params.set("page", page);
-  return `/listings?${params}`;
+  return params.size > 0 ? `/listings?${params}` : "/listings";
 }
 
-module.exports = { parseSearch, buildPageUrl, NEWEST_FIRST };
+// What the results are filtered by, each with a link that removes it
+function describeFilters(values) {
+  const labels = {
+    location: `Place: ${values.location}`,
+    title: `Name: ${values.title}`,
+    country: values.country,
+    minPrice: `From ${formatPrice(Number(values.minPrice))}`,
+    maxPrice: `Up to ${formatPrice(Number(values.maxPrice))}`,
+  };
+  return Object.keys(labels)
+    .filter((field) => values[field])
+    .map((field) => ({ label: labels[field], removeUrl: buildSearchUrl(values, { [field]: "" }) }));
+}
+
+module.exports = { parseSearch, buildSearchUrl, describeFilters, NEWEST_FIRST };

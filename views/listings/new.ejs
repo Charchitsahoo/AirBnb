@@ -1,19 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wanderlust</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include("../partials/navbar") %>
-    <h3>Create a New Listing</h3>
-    <form class="stacked-form" method="POST" action="/listings">
-        <%- include("../partials/csrf") %>
-        <%- include("../partials/listing-fields") %>
-        <button>Add</button>
-    </form>
-    <a href="/listings">Back to all listings</a>
-</body>
-</html>
+<%- include("../partials/page-start", { title: "Create a New Listing" }) %>
+<div class="container">
+    <div class="page-title">
+        <h1>Create a New Listing</h1>
+        <p class="muted">Tell guests about your place. You can change everything later.</p>
+    </div>
+    <%- include("../partials/listing-form", {
+        action: "/listings",
+        submitLabel: "Create listing",
+        loadingLabel: "Creating…",
+        cancelUrl: "/host/listings",
+    }) %>
+</div>
+<%- include("../partials/page-end") %>

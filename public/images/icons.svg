@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Every icon on the site. Use one in a page with icon("name"). -->
+  <symbol id="logo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M16.4 7.6l-2.7 6.1-6.1 2.7 2.7-6.1z" fill="currentColor"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.9-3.9"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.1M4.5 12h.1M4.5 17.5h.1"/></symbol>
+  <symbol id="logout" viewBox="0 0 24 24"><path d="M10 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h4M15 8l4 4-4 4M19 12H9.5"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21.5s-7-6.2-7-11.5a7 7 0 0 1 14 0c0 5.300-7 11.500-7 11.500z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol>
+  <symbol id="chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="eye-off" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.300l2.700 2.700L16 9.500"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.400v.1"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600v.1"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M14 4.500h5.500V10M19.500 4.500L11 13M18 14v4.500a1 1 0 0 1-1 1H5.500a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3.500-3.500 4.500 4.500"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.600 3.800 5.600 3.800 9s-1.300 6.400-3.800 9c-2.500-2.600-3.800-5.600-3.800-9S9.500 5.600 12 3z"/></symbol>
+
+  <!-- Categories: "category-" plus the category in small letters -->
+  <symbol id="category-beach" viewBox="0 0 24 24"><path d="M3.500 12a8.500 8.500 0 0 1 17 0zM12 3.500v14M9 12c0-3.500 1-6.500 3-8.500 2 2 3 5 3 8.500M3.500 20.500c1.400-1 2.800-1 4.200 0s2.900 1 4.300 0 2.900-1 4.300 0 2.800 1 4.200 0"/></symbol>
+  <symbol id="category-city" viewBox="0 0 24 24"><path d="M4 20.500v-11h5.500M9.500 20.500V4H16v16.500M16 11.500h4.500v9M2.500 20.500h19M12.700 8h.1M12.700 12h.1M12.700 16h.1M6.700 13h.1M6.700 16.500h.1M18.300 15h.1"/></symbol>
+  <symbol id="category-countryside" viewBox="0 0 24 24"><circle cx="8" cy="7.500" r="4"/><path d="M8 7.500V16M2.500 18.500c3.300-3.300 7-3.300 10.500 0M11 17c3.200-3.300 6.800-3.500 10.500-1M2.500 21h19"/></symbol>
+  <symbol id="category-historic" viewBox="0 0 24 24"><path d="M3.500 9.500L12 4l8.500 5.500zM5.500 9.500v8M10 9.500v8M14 9.500v8M18.500 9.500v8M4.500 17.500h15M3.500 20.500h17"/></symbol>
+  <symbol id="category-island" viewBox="0 0 24 24"><path d="M12 18c-.2-3.300.4-6.300 1.800-9M13.800 9c-1-3-3.400-4.500-6.500-4M13.800 9c-3-.8-5.500.2-7 2.800M13.800 9c1-2.700 3.200-3.900 6-3.200M13.800 9c2.600 0 4.500 1.300 5.300 3.700M4 20.500c2-1.700 5-2.500 8-2.500s6 .8 8 2.500z"/></symbol>
+  <symbol id="category-lake" viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="3.500"/><path d="M3.500 15c1.400-1 2.800-1 4.200 0s2.900 1 4.300 0 2.900-1 4.300 0 2.800 1 4.200 0M3.500 19.500c1.400-1 2.800-1 4.200 0s2.900 1 4.300 0 2.900-1 4.300 0 2.800 1 4.200 0"/></symbol>
+  <symbol id="category-mountain" viewBox="0 0 24 24"><path d="M2.500 19.500L9 6.500l4.200 7.500 2.300-3.500 6 9zM7 10.500l2 1.800 1.900-1.900"/></symbol>
+  <symbol id="category-nature" viewBox="0 0 24 24"><path d="M6 18C4.500 10 9.500 4.500 19.500 4.500 20 14.500 14.500 19.500 6 18zM4 20.500c2-5 5-8.300 9.500-10.500"/></symbol>
+  <symbol id="category-other" viewBox="0 0 24 24"><path d="M3.500 11.500L12 4.500l8.500 7M6 9.500v11h12v-11M10 20.500V15h4v5.500"/></symbol>
+</svg>
