@@ -65,6 +65,7 @@ const listingSchema = new Schema({
 listingSchema.index({ price: 1 });
 listingSchema.index({ country: 1 });
 listingSchema.index({ category: 1 });
+listingSchema.index({ owner: 1, createdAt: -1, _id: -1 }); // a host's own listings, newest first
 
 listingSchema.methods.isOwnedBy = function (user) {
     return Boolean(user && this.owner && this.owner.equals(user._id));

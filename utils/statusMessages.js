@@ -7,4 +7,7 @@ module.exports = new Map([
   ["logged-in", "You are logged in."],
   ["logged-out", "You are logged out."],
   ["login-required", "Please log in to continue."],
+  ["profile-updated", "Your profile was updated."],
+  ["host-registered", "You are now a host. Create your first listing!"],
+  ["already-host", "You are already a host."],
 ]);

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Profile - Wanderlust</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+    <% if (statusMessage) { %>
+        <p class="message success" role="status"><%= statusMessage %></p>
+    <% } %>
+    <h3>Your Profile</h3>
+    <img class="profile-photo" src="<%= user.profileImageUrl %>" alt="Your profile picture">
+    <ul>
+        <li>Full name: <%= user.fullName || "Not added yet" %></li>
+        <li>Username: <%= user.username %></li>
+        <li>Email: <%= user.email %></li>
+        <li>Phone number: <%= user.phoneNumber || "Not added yet" %></li>
+        <li>Account type: <%= user.isHost ? "Host" : "Guest" %></li>
+        <li class="bio">Bio: <%= user.bio || "Not added yet" %></li>
+    </ul>
+    <div class="actions">
+        <a href="/profile/edit">Edit profile</a>
+        <% if (user.isHost) { %>
+            <a href="/host/dashboard">Host Dashboard</a>
+        <% } else { %>
+            <a href="/host/register">Become a Host</a>
+        <% } %>
+    </div>
+</body>
+</html>

@@ -26,7 +26,21 @@ function isLoggedOut(req, res, next) {
   res.redirect(303, "/listings");
 }
 
-// Use after isLoggedIn, on routes with an :id. Puts the listing in req.listing.
+// Use the ones below after isLoggedIn. The role always comes from the database,
+// never from anything the browser sends.
+function isHost(req, res, next) {
+  if (!req.user.isHost) {
+    throw new AppError(403, "This page is for hosts. Choose \"Become a Host\" in the menu to get started.");
+  }
+  next();
+}
+
+function isGuest(req, res, next) {
+  if (!req.user.isHost) return next();
+  res.redirect(303, "/host/dashboard?status=already-host");
+}
+
+// For routes with an :id. Puts the listing in req.listing.
 async function isOwner(req, res, next) {
   const listing = await findListing(req.params.id);
   if (!listing.isOwnedBy(req.user)) {
@@ -36,4 +50,4 @@ async function isOwner(req, res, next) {
   next();
 }
 
-module.exports = { loadUser, isLoggedIn, isLoggedOut, isOwner };
+module.exports = { loadUser, isLoggedIn, isLoggedOut, isHost, isGuest, isOwner };

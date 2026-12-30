@@ -1,6 +1,9 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const { isPhoneNumber, isWebUrl } = require("../utils/profileRules");
 const Schema = mongoose.Schema;
+
+const DEFAULT_PROFILE_IMAGE = "/images/default-profile.svg";
 
 const HASH_ROUNDS = 10;
 const MAX_PASSWORD_BYTES = 72; // bcrypt ignores anything after this
@@ -39,7 +42,51 @@ const userSchema = new Schema({
         },
         select: false, // left out of query results unless asked for
     },
+
+    // Profile details. All optional, so accounts from before they existed still work.
+    fullName: {
+        type: String,
+        trim: true,
+        default: "",
+        maxlength: [100, "Full name must be 100 characters or fewer"],
+    },
+    phoneNumber: {
+        type: String,
+        trim: true,
+        default: "",
+        validate: [isPhoneNumber, "Enter a valid phone number, such as +91 98765 43210"],
+    },
+    bio: {
+        type: String,
+        trim: true,
+        default: "",
+        maxlength: [500, "Bio must be 500 characters or fewer"],
+    },
+    profileImage: {
+        type: String,
+        trim: true,
+        default: "",
+        validate: [isWebUrl, "Profile image must be a web address starting with http:// or https://"],
+    },
+
+    // Only changed by POST /host/register, never by a form field
+    accountType: {
+        type: String,
+        enum: ["guest", "host"],
+        default: "guest",
+    },
 }, { timestamps: true });
+
+// Worked out from the fields above, not stored, so they can never disagree with them
+userSchema.virtual("isHost").get(function () {
+    return this.accountType === "host";
+});
+userSchema.virtual("displayName").get(function () {
+    return this.fullName || this.username;
+});
+userSchema.virtual("profileImageUrl").get(function () {
+    return this.profileImage || DEFAULT_PROFILE_IMAGE;
+});
 
 userSchema.pre("save", async function () {
     if (this.isModified("password")) {

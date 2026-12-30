@@ -61,29 +61,11 @@
     <ul class="listing-cards">
         <% for (let listing of allListings) { %>
             <li>
-                <a href="/listings/<%= listing.id %>">
-                    <img src="<%= listing.image.url %>" alt="" loading="lazy">
-                    <%= listing.title %>
-                </a>
-                <div><%= [listing.location, listing.country].filter(Boolean).join(", ") %></div>
-                <div><%= listing.category %></div>
-                <div>
-                    <% if (listing.price != null) { %>
-                        &#8377; <%= listing.price.toLocaleString("en-IN") %>
-                    <% } else { %>
-                        Price not available
-                    <% } %>
-                </div>
+                <%- include("../partials/listing-card", { listing }) %>
             </li>
         <% } %>
     </ul>
 
-    <% if (totalPages > 1) { %>
-        <nav class="actions" aria-label="Pages">
-            <% if (previousUrl) { %><a href="<%= previousUrl %>">Previous</a><% } %>
-            <span>Page <%= page %> of <%= totalPages %></span>
-            <% if (nextUrl) { %><a href="<%= nextUrl %>">Next</a><% } %>
-        </nav>
-    <% } %>
+    <%- include("../partials/pagination") %>
 </body>
 </html>

@@ -5,7 +5,9 @@ const express = require("express");
 const methodOverride = require("method-override");
 const { sessionMiddleware } = require("./config/session");
 const authRoutes = require("./routes/auth");
+const hostRoutes = require("./routes/host");
 const listingRoutes = require("./routes/listings");
+const profileRoutes = require("./routes/profile");
 const requireDatabase = require("./middleware/requireDatabase");
 const { loadUser } = require("./middleware/auth");
 const { provideCsrfToken, verifyCsrfToken } = require("./middleware/csrf");
@@ -42,6 +44,8 @@ app.use(verifyCsrfToken); // needs the form data, so it comes after the lines ab
 
 app.use("/", authRoutes);
 app.use("/listings", listingRoutes);
+app.use("/profile", profileRoutes);
+app.use("/host", hostRoutes);
 
 // Must stay last: anything not matched above is a 404, and every error ends up in errorHandler
 app.use(notFound);

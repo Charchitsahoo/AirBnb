@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - Wanderlust</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+    <h3>Edit Profile</h3>
+    <form class="stacked-form" method="POST" action="/profile?_method=PUT">
+        <%- include("../partials/csrf") %>
+        <%- include("../partials/form-errors") %>
+
+        <label for="fullName">Full name</label>
+        <input id="fullName" name="fullName" value="<%= profile.fullName %>" type="text" maxlength="100" autocomplete="name" />
+
+        <label for="username">Username (letters, numbers, - and _)</label>
+        <input id="username" name="username" value="<%= profile.username %>" type="text" minlength="3" maxlength="30" autocomplete="username" required />
+
+        <label for="phoneNumber">Phone number (only you can see it)</label>
+        <input id="phoneNumber" name="phoneNumber" value="<%= profile.phoneNumber %>" type="tel" maxlength="30" autocomplete="tel" />
+
+        <label for="profileImage">Profile image URL (leave blank for the default picture)</label>
+        <input id="profileImage" name="profileImage" value="<%= profile.profileImage %>" type="url" maxlength="2000" />
+
+        <label for="bio">Bio</label>
+        <textarea id="bio" name="bio" rows="5" maxlength="500"><%= profile.bio %></textarea>
+
+        <button>Save</button>
+    </form>
+    <a href="/profile">Cancel</a>
+</body>
+</html>

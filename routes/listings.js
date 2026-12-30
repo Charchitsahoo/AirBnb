@@ -1,15 +1,15 @@
 const express = require("express");
 const listings = require("../controllers/listings");
-const { isLoggedIn, isOwner } = require("../middleware/auth");
+const { isLoggedIn, isHost, isOwner } = require("../middleware/auth");
 
 const router = express.Router();
 
 // Anyone
 router.get("/", listings.index);
 
-// Logged-in users ("/new" must come before "/:id")
-router.get("/new", isLoggedIn, listings.newForm);
-router.post("/", isLoggedIn, listings.create);
+// Hosts ("/new" must come before "/:id")
+router.get("/new", isLoggedIn, isHost, listings.newForm);
+router.post("/", isLoggedIn, isHost, listings.create);
 
 // Anyone
 router.get("/:id", listings.show);

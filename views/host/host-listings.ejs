@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Listings - Wanderlust</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+    <% if (statusMessage) { %>
+        <p class="message success" role="status"><%= statusMessage %></p>
+    <% } %>
+    <h3>Your Listings</h3>
+    <div class="actions">
+        <a href="/host/dashboard">Host Dashboard</a>
+        <a href="/listings/new">Create New Listing</a>
+    </div>
+
+    <% if (total === 0) { %>
+        <p>You have no listings yet.</p>
+    <% } else { %>
+        <p><%= total %> <%= total === 1 ? "listing" : "listings" %></p>
+    <% } %>
+
+    <ul class="listing-cards">
+        <% for (let listing of listings) { %>
+            <li>
+                <%- include("../partials/listing-card", { listing }) %>
+                <%- include("../partials/owner-actions", { listing }) %>
+            </li>
+        <% } %>
+    </ul>
+
+    <%- include("../partials/pagination") %>
+</body>
+</html>

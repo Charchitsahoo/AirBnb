@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Become a Host - Wanderlust</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+    <h3>Become a Host</h3>
+    <p>As a host you can:</p>
+    <ul>
+        <li>Create your own property listings</li>
+        <li>Manage them all from your host dashboard</li>
+    </ul>
+    <p>It's free, and you can still use your account as a guest.</p>
+    <form method="POST" action="/host/register">
+        <%- include("../partials/csrf") %>
+        <button>Become a Host</button>
+    </form>
+</body>
+</html>

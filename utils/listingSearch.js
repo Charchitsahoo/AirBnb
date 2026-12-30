@@ -82,4 +82,4 @@ function buildPageUrl(values, page) {
   return `/listings?${params}`;
 }
 
-module.exports = { parseSearch, buildPageUrl };
+module.exports = { parseSearch, buildPageUrl, NEWEST_FIRST };

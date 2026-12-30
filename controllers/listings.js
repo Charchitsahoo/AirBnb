@@ -4,11 +4,10 @@ const Listing = require("../models/listing");
 const toText = require("../utils/toText");
 const getValidationMessages = require("../utils/validationMessages");
 const findListing = require("../utils/findListing");
+const getListingPage = require("../utils/listingPage");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 const { CATEGORIES } = require("../utils/listingOptions");
 const { parseSearch, buildPageUrl } = require("../utils/listingSearch");
-
-const PAGE_SIZE = 12;
 
 // Picks out only the fields a visitor may set. The owner is never one of them.
 function getListingData(body = {}) {
@@ -27,17 +26,10 @@ function getListingData(body = {}) {
 async function index(req, res) {
   const { values, filter, sort, page: requestedPage, notices } = parseSearch(req.query);
 
-  const [total, countries] = await Promise.all([
-    Listing.countDocuments(filter),
+  const [{ listings: allListings, total, page, totalPages }, countries] = await Promise.all([
+    getListingPage(filter, sort, requestedPage),
     Listing.distinct("country"),
   ]);
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const page = Math.min(requestedPage, totalPages);
-
-  const allListings = await Listing.find(filter)
-    .sort(sort)
-    .skip((page - 1) * PAGE_SIZE)
-    .limit(PAGE_SIZE);
 
   res.render("listings/index", {
     allListings,
@@ -126,7 +118,7 @@ async function update(req, res) {
 // DELETE /listings/:id
 async function destroy(req, res) {
   await req.listing.deleteOne(); // loaded by isOwner
-  res.redirect(303, "/listings?status=deleted");
+  res.redirect(303, req.user.isHost ? "/host/listings?status=deleted" : "/listings?status=deleted");
 }
 
 module.exports = { index, newForm, create, show, editForm, update, destroy };

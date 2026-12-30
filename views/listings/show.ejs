@@ -26,13 +26,7 @@
         <li>Category: <%= listing.category %></li>
     </ul>
     <% if (isOwner) { %>
-        <div class="actions">
-            <a href="/listings/<%= listing.id %>/edit">Edit</a>
-            <form method="POST" action="/listings/<%= listing.id %>?_method=DELETE" onsubmit="return confirm('Delete this listing? This cannot be undone.')">
-                <%- include("../partials/csrf") %>
-                <button>Delete</button>
-            </form>
-        </div>
+        <%- include("../partials/owner-actions") %>
     <% } %>
     <a href="/listings">Back to all listings</a>
 </body>

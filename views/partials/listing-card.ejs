@@ -1,0 +1,14 @@
+<%# Photo, title, place, category and price. Needs: listing %>
+<a href="/listings/<%= listing.id %>">
+    <img src="<%= listing.image.url %>" alt="" loading="lazy">
+    <%= listing.title %>
+</a>
+<div><%= [listing.location, listing.country].filter(Boolean).join(", ") %></div>
+<div><%= listing.category %></div>
+<div>
+    <% if (listing.price != null) { %>
+        &#8377; <%= listing.price.toLocaleString("en-IN") %>
+    <% } else { %>
+        Price not available
+    <% } %>
+</div>

@@ -1,8 +1,16 @@
 <nav class="navbar" aria-label="Main">
     <a href="/listings">Wanderlust</a>
     <% if (currentUser) { %>
-        <a href="/listings/new">Create New Listing</a>
-        <span class="navbar-user"><%= currentUser.username %></span>
+        <% if (currentUser.isHost) { %>
+            <a href="/host/dashboard">Host Dashboard</a>
+            <a href="/listings/new">Create New Listing</a>
+        <% } else { %>
+            <a href="/host/register">Become a Host</a>
+        <% } %>
+        <a class="navbar-user" href="/profile" title="Your profile">
+            <img class="avatar" src="<%= currentUser.profileImageUrl %>" alt="">
+            <%= currentUser.username %>
+        </a>
         <form method="POST" action="/logout">
             <%- include("csrf") %>
             <button>Logout</button>

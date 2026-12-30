@@ -120,3 +120,25 @@ button {
 .listing-photo {
   max-height: 400px;
 }
+
+/* Profile pictures */
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.profile-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Keeps the line breaks people type, and stops long words from overflowing */
+.bio {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
