@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error <%= status %> - Wanderlust</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <h3>Error <%= status %></h3>
+    <p><%= message %></p>
+    <% if (details.length > 0) { %>
+        <ul>
+            <% for (let detail of details) { %>
+                <li><%= detail %></li>
+            <% } %>
+        </ul>
+    <% } %>
+    <a href="/listings">Back to all listings</a>
+</body>
+</html>

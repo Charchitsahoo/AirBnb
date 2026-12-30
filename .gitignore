@@ -1,0 +1,15 @@
+# Dependencies (recreate with: npm install)
+node_modules/
+
+# Secrets and local settings (see .env.example)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/

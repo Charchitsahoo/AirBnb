@@ -1,0 +1,39 @@
+const AppError = require("../utils/AppError");
+
+function notFound(req, res, next) {
+  next(new AppError(404, "Page not found"));
+}
+
+// Works out the status code and message to show for an error
+function describeError(err) {
+  if (err.name === "ValidationError") {
+    const details = Object.values(err.errors).map((e) => e.message);
+    return { status: 400, message: "Please fix the following:", details };
+  }
+  if (err.name === "CastError") {
+    return { status: 400, message: "The ID in the address is not valid" };
+  }
+  if (err.code === 11000) {
+    const fields = Object.keys(err.keyValue || {}).join(", ");
+    return { status: 409, message: `Already in use: ${fields}` };
+  }
+  // AppError, plus Express's own 4xx errors such as malformed JSON
+  if (err instanceof AppError || (err.status >= 400 && err.status < 500)) {
+    return { status: err.status, message: err.message };
+  }
+  return { status: 500, message: "Something went wrong. Please try again later." };
+}
+
+// Express recognises an error handler by its four parameters
+function errorHandler(err, req, res, next) {
+  if (res.headersSent) {
+    return next(err);
+  }
+  const { status, message, details = [] } = describeError(err);
+  if (status >= 500) {
+    console.error(err); // the full error goes to the log, never to the visitor
+  }
+  res.status(status).render("error", { status, message, details });
+}
+
+module.exports = { notFound, errorHandler };
