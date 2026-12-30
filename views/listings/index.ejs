@@ -7,14 +7,12 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <%- include("../partials/navbar") %>
     <% if (statusMessage) { %>
         <p class="message success" role="status"><%= statusMessage %></p>
     <% } %>
 
     <h3>All Listings</h3>
-    <form method="GET" action="/listings/new">
-        <button>Create New Listing</button>
-    </form>
 
     <form class="search-form" method="GET" action="/listings">
         <label>Title <input name="title" value="<%= search.title %>" type="text" maxlength="100"></label>

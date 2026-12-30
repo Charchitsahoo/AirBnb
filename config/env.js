@@ -10,5 +10,5 @@ module.exports = {
   NODE_ENV: process.env.NODE_ENV || "development",
   PORT: process.env.PORT || 8080,
   MONGO_URI: process.env.MONGO_URI,
-  SESSION_SECRET: process.env.SESSION_SECRET, // for sessions, once login is added
+  SESSION_SECRET: process.env.SESSION_SECRET, // signs the login cookie
 };

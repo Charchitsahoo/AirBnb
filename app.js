@@ -1,9 +1,14 @@
 // Builds the Express app. server.js starts it.
-require("./config/env"); // first, because Express reads NODE_ENV when it loads
+const { NODE_ENV } = require("./config/env"); // first, because Express reads NODE_ENV when it loads
 const path = require("path");
 const express = require("express");
 const methodOverride = require("method-override");
+const { sessionMiddleware } = require("./config/session");
+const authRoutes = require("./routes/auth");
 const listingRoutes = require("./routes/listings");
+const requireDatabase = require("./middleware/requireDatabase");
+const { loadUser } = require("./middleware/auth");
+const { provideCsrfToken, verifyCsrfToken } = require("./middleware/csrf");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -11,15 +16,31 @@ const app = express();
 app.set("view engine", "ejs"); // EJS is the template engine
 app.set("views", path.join(__dirname, "views")); // all EJS files are in the views folder
 
+if (NODE_ENV === "production") {
+  app.set("trust proxy", 1); // Render handles HTTPS in front of the app; needed for secure cookies
+}
+
+// What pages see if an error happens before we know who is logged in
+app.locals.currentUser = null;
+
 app.use(express.static(path.join(__dirname, "public"))); // CSS, images and other static files
-app.use(express.urlencoded({ extended: true })); // form data sent by HTML forms
-app.use(express.json()); // JSON request bodies
-app.use(methodOverride("_method")); // lets HTML forms send PUT and DELETE with ?_method=PUT
 
 app.get("/", (req, res) => {
   res.send("Hi, I am the root");
 });
 
+// Everything below needs the database, because sessions are stored there
+app.use(requireDatabase);
+app.use(sessionMiddleware);
+app.use(loadUser);
+app.use(provideCsrfToken);
+
+app.use(express.urlencoded({ extended: true })); // form data sent by HTML forms
+app.use(express.json()); // JSON request bodies
+app.use(methodOverride("_method")); // lets HTML forms send PUT and DELETE with ?_method=PUT
+app.use(verifyCsrfToken); // needs the form data, so it comes after the lines above
+
+app.use("/", authRoutes);
 app.use("/listings", listingRoutes);
 
 // Must stay last: anything not matched above is a 404, and every error ends up in errorHandler

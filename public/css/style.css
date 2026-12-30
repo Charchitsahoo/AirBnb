@@ -33,6 +33,26 @@ button {
   background: #fef2f2;
 }
 
+.message.notice {
+  color: #1e3a8a;
+  background: #eff6ff;
+}
+
+/* Navigation at the top of every page */
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ccc;
+}
+
+/* Pushes the account links to the right */
+.navbar-user {
+  margin-left: auto;
+}
+
 /* Links and buttons that sit side by side */
 .actions {
   display: flex;
@@ -42,21 +62,21 @@ button {
   margin: 16px 0;
 }
 
-/* Create and edit forms: each label above its field */
-.listing-form label,
-.listing-form input,
-.listing-form select,
-.listing-form textarea {
+/* Listing, login and register forms: each label above its field */
+.stacked-form label,
+.stacked-form input,
+.stacked-form select,
+.stacked-form textarea {
   display: block;
   box-sizing: border-box;
   width: 100%;
 }
 
-.listing-form label {
+.stacked-form label {
   margin-top: 12px;
 }
 
-.listing-form button {
+.stacked-form button {
   margin: 16px 0;
 }
 

@@ -7,8 +7,10 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <%- include("../partials/navbar") %>
     <h3>Edit Listing</h3>
-    <form class="listing-form" method="POST" action="/listings/<%= id %>?_method=PUT">
+    <form class="stacked-form" method="POST" action="/listings/<%= id %>?_method=PUT">
+        <%- include("../partials/csrf") %>
         <%- include("../partials/listing-fields") %>
         <button>Save</button>
     </form>

@@ -1,0 +1,11 @@
+<%# Needs: errors, a list of messages %>
+<% if (errors.length > 0) { %>
+    <div class="message error" role="alert">
+        Please fix the following:
+        <ul>
+            <% for (let error of errors) { %>
+                <li><%= error %></li>
+            <% } %>
+        </ul>
+    </div>
+<% } %>

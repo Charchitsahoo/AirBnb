@@ -1,30 +1,16 @@
 // Express 5 passes errors thrown in async functions to the error handler,
 // so these don't need try/catch.
 const Listing = require("../models/listing");
-const AppError = require("../utils/AppError");
 const toText = require("../utils/toText");
 const getValidationMessages = require("../utils/validationMessages");
+const findListing = require("../utils/findListing");
+const STATUS_MESSAGES = require("../utils/statusMessages");
 const { CATEGORIES } = require("../utils/listingOptions");
 const { parseSearch, buildPageUrl } = require("../utils/listingSearch");
 
 const PAGE_SIZE = 12;
 
-// Shown after a redirect such as /listings?status=deleted
-const STATUS_MESSAGES = new Map([
-  ["created", "Your listing was created."],
-  ["updated", "Your changes were saved."],
-  ["deleted", "The listing was deleted."],
-]);
-
-async function findListing(id) {
-  const listing = await Listing.findById(id);
-  if (!listing) {
-    throw new AppError(404, "Listing not found");
-  }
-  return listing;
-}
-
-// Picks out only the fields a visitor may set
+// Picks out only the fields a visitor may set. The owner is never one of them.
 function getListingData(body = {}) {
   return {
     title: toText(body.title),
@@ -77,7 +63,7 @@ function newForm(req, res) {
 // POST /listings
 async function create(req, res) {
   const data = getListingData(req.body);
-  const listing = new Listing(data);
+  const listing = new Listing({ ...data, owner: req.user._id });
 
   const error = listing.validateSync();
   if (error) {
@@ -98,13 +84,14 @@ async function show(req, res) {
   const listing = await findListing(req.params.id);
   res.render("listings/show", {
     listing,
+    isOwner: listing.isOwnedBy(req.user),
     statusMessage: STATUS_MESSAGES.get(req.query.status),
   });
 }
 
 // GET /listings/:id/edit
-async function editForm(req, res) {
-  const listing = await findListing(req.params.id);
+function editForm(req, res) {
+  const { listing } = req; // loaded by isOwner
   res.render("listings/edit", {
     id: listing.id,
     listing,
@@ -115,7 +102,7 @@ async function editForm(req, res) {
 
 // PUT /listings/:id
 async function update(req, res) {
-  const listing = await findListing(req.params.id);
+  const { listing } = req; // loaded by isOwner
   const data = getListingData(req.body);
   listing.set({
     ...data,
@@ -138,8 +125,7 @@ async function update(req, res) {
 
 // DELETE /listings/:id
 async function destroy(req, res) {
-  const listing = await findListing(req.params.id);
-  await listing.deleteOne();
+  await req.listing.deleteOne(); // loaded by isOwner
   res.redirect(303, "/listings?status=deleted");
 }
 

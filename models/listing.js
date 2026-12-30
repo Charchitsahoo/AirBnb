@@ -54,11 +54,20 @@ const listingSchema = new Schema({
         set: (category) => category || DEFAULT_CATEGORY,
         enum: { values: CATEGORIES, message: "Choose a category from the list" },
     },
+    // Not required: listings from before accounts existed have no owner, so nobody can change them
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+    },
 }, { timestamps: true }); // adds createdAt and updatedAt
 
 // The fields used for filtering and sorting
 listingSchema.index({ price: 1 });
 listingSchema.index({ country: 1 });
 listingSchema.index({ category: 1 });
+
+listingSchema.methods.isOwnedBy = function (user) {
+    return Boolean(user && this.owner && this.owner.equals(user._id));
+};
 
 module.exports = mongoose.model("Listing", listingSchema);

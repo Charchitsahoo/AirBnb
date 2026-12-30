@@ -1,13 +1,22 @@
 // Entry point: connects to the database, then starts the web server.
+const { PORT, NODE_ENV, SESSION_SECRET } = require("./config/env");
+
+// Anyone who guesses the secret could log in as any user, so don't start without a good one
+if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
+  console.error("SESSION_SECRET must be set to at least 32 random characters. See .env.example.");
+  process.exit(1);
+}
+
 const app = require("./app");
-const { PORT, NODE_ENV } = require("./config/env");
 const { connectDB, disconnectDB } = require("./config/db");
+const User = require("./models/user");
 
 async function startServer() {
   try {
     await connectDB();
+    await User.init(); // wait for the indexes that keep emails and usernames unique
   } catch (err) {
-    console.error("Could not connect to MongoDB:", err.message);
+    console.error("Could not set up MongoDB:", err.message);
     process.exit(1);
   }
 

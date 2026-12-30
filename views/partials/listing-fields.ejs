@@ -1,14 +1,5 @@
 <%# The form fields shared by the "new" and "edit" pages. Needs: listing, categories, errors %>
-<% if (errors.length > 0) { %>
-    <div class="message error" role="alert">
-        Please fix the following:
-        <ul>
-            <% for (let error of errors) { %>
-                <li><%= error %></li>
-            <% } %>
-        </ul>
-    </div>
-<% } %>
+<%- include("form-errors") %>
 
 <label for="title">Title</label>
 <input id="title" name="title" value="<%= listing.title %>" placeholder="enter title" type="text" maxlength="100" required />
