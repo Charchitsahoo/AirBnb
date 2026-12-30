@@ -1,12 +1,17 @@
 // Fixed values shared by the listing model, search and forms
 const CATEGORIES = [
   "Beach",
+  "Mountain",
+  "View",
+  "Cabin",
+  "Villa",
+  "Apartment",
+  "Luxury",
   "City",
   "Countryside",
   "Historic",
   "Island",
   "Lake",
-  "Mountain",
   "Nature",
   "Other",
 ];
@@ -14,15 +19,20 @@ const DEFAULT_CATEGORY = "Other";
 
 // How each category is written on the pages. The names above are what the database stores.
 const CATEGORY_LABELS = {
+  Apartment: "Apartments",
   Beach: "Beachfront",
+  Cabin: "Cabins",
   City: "City stays",
   Countryside: "Countryside",
   Historic: "Historic homes",
   Island: "Islands",
   Lake: "Lakefront",
+  Luxury: "Luxury",
   Mountain: "Mountains",
   Nature: "Nature",
   Other: "Other stays",
+  View: "Amazing views",
+  Villa: "Villas",
 };
 
 const DEFAULT_IMAGE_URL =

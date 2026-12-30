@@ -1,3 +1,4 @@
+const Review = require("../models/review");
 const User = require("../models/user");
 const AppError = require("../utils/AppError");
 const findListing = require("../utils/findListing");
@@ -52,4 +53,16 @@ async function isOwner(req, res, next) {
   next();
 }
 
-module.exports = { loadUser, isLoggedIn, isLoggedOut, isHost, isGuest, isOwner };
+// For routes with an :id and a :reviewId. Puts the review in req.review.
+async function isReviewAuthor(req, res, next) {
+  const { id, reviewId } = req.params;
+  const review = await Review.findOne({ _id: reviewId, listing: id });
+  if (!review) throw new AppError(404, "Review not found");
+  if (!review.isWrittenBy(req.user)) {
+    throw new AppError(403, "Only the person who wrote this review can change it");
+  }
+  req.review = review;
+  next();
+}
+
+module.exports = { loadUser, isLoggedIn, isLoggedOut, isHost, isGuest, isOwner, isReviewAuthor };

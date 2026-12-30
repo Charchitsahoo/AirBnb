@@ -82,15 +82,34 @@ bookingSchema.methods.canBeConfirmed = function () {
     return this.status === "pending" && toDateText(this.checkIn) >= today();
 };
 
-// Finds a booking that shares a night with these dates. Checking in on the day
+// Only a guest who really stayed can write a review. A confirmed stay that is over counts too,
+// because it is only marked as completed when someone looks at their bookings.
+const isOver = () => [
+    { status: "completed" },
+    { status: "confirmed", checkOut: { $lte: today() } },
+];
+bookingSchema.methods.canBeReviewed = function () {
+    if (this.status === "completed") return true;
+    return this.status === "confirmed" && toDateText(this.checkOut) <= today();
+};
+bookingSchema.statics.findFinishedStays = function (listing, guest) {
+    return this.find({ listing, guest, $or: isOver() }).sort({ checkOut: -1 });
+};
+
+// Matches the bookings that share a night with these dates. Checking in on the day
 // that someone else checks out is fine.
+const overlaps = (checkIn, checkOut) => ({
+    status: { $in: ACTIVE_STATUSES },
+    checkIn: { $lt: checkOut },
+    checkOut: { $gt: checkIn },
+});
 bookingSchema.statics.findOverlap = function (listing, checkIn, checkOut) {
-    return this.findOne({
-        listing,
-        status: { $in: ACTIVE_STATUSES },
-        checkIn: { $lt: checkOut },
-        checkOut: { $gt: checkIn },
-    });
+    return this.findOne({ listing, ...overlaps(checkIn, checkOut) });
+};
+
+// The IDs of all listings that aren't free on these dates, for the search page
+bookingSchema.statics.findBookedListings = function (checkIn, checkOut) {
+    return this.distinct("listing", overlaps(checkIn, checkOut));
 };
 
 // The bookings that hold a listing's dates now or later, soonest first

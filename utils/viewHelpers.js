@@ -16,6 +16,11 @@ function formatPrice(price) {
   return `₹${price.toLocaleString("en-IN")}`;
 }
 
+// Such as "5.0" or "4.67"
+function formatRating(average) {
+  return average.toLocaleString("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+}
+
 // Such as "December 2026"
 function formatMonth(date) {
   return date.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
@@ -50,6 +55,7 @@ module.exports = {
   formatDate,
   formatMonth,
   formatPrice,
+  formatRating,
   formatStay,
   photoSizes,
   photoUrl,

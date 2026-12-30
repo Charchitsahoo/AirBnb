@@ -1,7 +1,8 @@
-<%# Needs: guests, the chosen number or blank. Optional: required, to leave out "Any" %>
+<%# Needs: guests, the chosen number or blank. Optional: required, to leave out "Any", and
+    max, how many people a listing has room for %>
 <select name="guests">
     <% if (!locals.required) { %><option value="">Any</option><% } %>
-    <% for (let number = 1; number <= MAX_GUESTS; number++) { %>
+    <% for (let number = 1; number <= (locals.max || MAX_GUESTS); number++) { %>
         <option value="<%= number %>" <%= String(number) === guests ? "selected" : "" %>><%= count(number, "guest") %></option>
     <% } %>
 </select>

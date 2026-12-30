@@ -22,6 +22,7 @@
   <symbol id="eye-off" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.300l2.700 2.700L16 9.500"/></symbol>
   <symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.400v.1"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.800z" fill="currentColor"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600v.1"/></symbol>
   <symbol id="external" viewBox="0 0 24 24"><path d="M14 4.500h5.500V10M19.500 4.500L11 13M18 14v4.500a1 1 0 0 1-1 1H5.500a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/></symbol>
   <symbol id="image" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3.500-3.500 4.500 4.500"/></symbol>
@@ -30,6 +31,11 @@
 
   <!-- Categories: "category-" plus the category in small letters -->
   <symbol id="category-beach" viewBox="0 0 24 24"><path d="M3.500 12a8.500 8.500 0 0 1 17 0zM12 3.500v14M9 12c0-3.500 1-6.500 3-8.500 2 2 3 5 3 8.500M3.500 20.500c1.400-1 2.800-1 4.200 0s2.900 1 4.300 0 2.900-1 4.300 0 2.800 1 4.200 0"/></symbol>
+  <symbol id="category-view" viewBox="0 0 24 24"><circle cx="16.500" cy="7" r="2.500"/><path d="M2.500 18l5.500-8 4 5.500 2.500-3 7 5.500zM2.500 21h19"/></symbol>
+  <symbol id="category-cabin" viewBox="0 0 24 24"><path d="M12 3.500L3 20.500h18zM9.500 20.500V15h5v5.500M10.500 11h3"/></symbol>
+  <symbol id="category-villa" viewBox="0 0 24 24"><path d="M2.500 20.500h19M4.500 20.500V11h9v9.500M13.500 20.500V6.500l6 2.500v11.500M3 11l6-4.500 4.500 3.300M7.500 20.500V15h3v5.500M16.500 12.500h.1M16.500 16h.1"/></symbol>
+  <symbol id="category-apartment" viewBox="0 0 24 24"><rect x="5" y="3.500" width="14" height="17" rx="1.500"/><path d="M9 7.500h.1M12 7.500h.1M15 7.500h.1M9 11h.1M12 11h.1M15 11h.1M10 20.500V15h4v5.500"/></symbol>
+  <symbol id="category-luxury" viewBox="0 0 24 24"><path d="M7 4.500h10l4 5.500-9 10.500L3 10zM3 10h18M9.500 10L12 4.500l2.500 5.500L12 20.500z"/></symbol>
   <symbol id="category-city" viewBox="0 0 24 24"><path d="M4 20.500v-11h5.500M9.500 20.500V4H16v16.500M16 11.500h4.500v9M2.500 20.500h19M12.700 8h.1M12.700 12h.1M12.700 16h.1M6.700 13h.1M6.700 16.500h.1M18.300 15h.1"/></symbol>
   <symbol id="category-countryside" viewBox="0 0 24 24"><circle cx="8" cy="7.500" r="4"/><path d="M8 7.500V16M2.500 18.500c3.300-3.300 7-3.300 10.500 0M11 17c3.200-3.300 6.800-3.500 10.500-1M2.500 21h19"/></symbol>
   <symbol id="category-historic" viewBox="0 0 24 24"><path d="M3.500 9.500L12 4l8.500 5.500zM5.500 9.500v8M10 9.500v8M14 9.500v8M18.500 9.500v8M4.500 17.500h15M3.500 20.500h17"/></symbol>

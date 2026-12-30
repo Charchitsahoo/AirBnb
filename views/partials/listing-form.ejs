@@ -23,13 +23,24 @@
                 <label for="title">Title</label>
                 <input id="title" name="title" value="<%= listing.title %>" type="text" maxlength="100" placeholder="Quiet cottage by the lake" required>
             </div>
-            <div class="field">
-                <label for="category">Category</label>
-                <select id="category" name="category">
-                    <% for (let category of categories) { %>
-                        <option value="<%= category %>" <%= category === (listing.category || "Other") ? "selected" : "" %>><%= categoryLabel(category) %></option>
-                    <% } %>
-                </select>
+            <div class="field-row">
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <% for (let category of categories) { %>
+                            <option value="<%= category %>" <%= category === (listing.category || "Other") ? "selected" : "" %>><%= categoryLabel(category) %></option>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="max-guests">Room for</label>
+                    <select id="max-guests" name="maxGuests" required>
+                        <option value="">Choose how many guests</option>
+                        <% for (let number = 1; number <= MAX_GUESTS; number++) { %>
+                            <option value="<%= number %>" <%= String(number) === String(listing.maxGuests) ? "selected" : "" %>><%= count(number, "guest") %></option>
+                        <% } %>
+                    </select>
+                </div>
             </div>
             <div class="field">
                 <label for="description">Description</label>

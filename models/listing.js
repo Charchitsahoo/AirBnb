@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const { MAX_IMAGES } = require("../utils/imageRules");
 const { CATEGORIES, DEFAULT_CATEGORY, DEFAULT_IMAGE_URL } = require("../utils/listingOptions");
+const { MAX_GUESTS } = require("../utils/trip");
 const Schema = mongoose.Schema;
 
 // An uploaded photo. Mongoose gives each one an _id, which is used to replace or delete it.
@@ -69,6 +70,25 @@ const listingSchema = new Schema({
         set: (category) => category || DEFAULT_CATEGORY,
         enum: { values: CATEGORIES, message: "Choose a category from the list" },
     },
+    // Listings from before this field existed have the website's limit, as they always did
+    maxGuests: {
+        type: Number,
+        default: MAX_GUESTS,
+        cast: "The number of guests must be a number",
+        required: [true, "Choose how many guests can stay"],
+        min: [1, "There must be room for at least 1 guest"],
+        max: [MAX_GUESTS, `There can be room for up to ${MAX_GUESTS} guests`],
+        validate: [Number.isInteger, "The number of guests must be a whole number"],
+    },
+
+    // The average of the reviews, saved here so that search can filter and sort by it.
+    // Only utils/listingRating.js changes it, and it isn't there while there are no reviews.
+    rating: {
+        average: Number,
+        count: Number,
+    },
+    ratingVersion: Number, // counts the changes, so that two at the same time can't mix
+
     // Not required: listings from before accounts existed have no owner, so nobody can change them
     owner: {
         type: Schema.Types.ObjectId,
@@ -77,6 +97,8 @@ const listingSchema = new Schema({
 }, { timestamps: true }); // adds createdAt and updatedAt
 
 // The fields used for filtering and sorting
+listingSchema.index({ createdAt: -1, _id: -1 });
+listingSchema.index({ "rating.average": -1, "rating.count": -1, createdAt: -1, _id: -1 });
 listingSchema.index({ price: 1 });
 listingSchema.index({ country: 1 });
 listingSchema.index({ category: 1 });

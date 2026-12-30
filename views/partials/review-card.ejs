@@ -1,0 +1,22 @@
+<%# One review. Its author also gets the Edit and Delete buttons. Needs: review, author (can be missing) %>
+<article class="review">
+    <div class="host-row">
+        <img class="avatar" src="<%= author?.profileImageUrl || "/images/default-profile.svg" %>" alt="">
+        <div>
+            <h3><%= author?.displayName || "A former guest" %></h3>
+            <p class="review-date muted"><%= formatDate(review.createdAt, "Asia/Kolkata") %><%= review.isEdited ? " · Edited" : "" %></p>
+        </div>
+    </div>
+    <%- include("stars", { stars: review.rating }) %>
+    <p class="user-text"><%= review.comment %></p>
+    <% if (review.isWrittenBy(currentUser)) { %>
+        <% const reviewUrl = `/listings/${review.listing}/reviews/${review.id}`; %>
+        <div class="actions">
+            <a class="btn btn-small" href="<%= reviewUrl %>/edit" aria-label="Edit your review"><%- icon("edit") %>Edit</a>
+            <form method="POST" action="<%= reviewUrl %>?_method=DELETE" data-confirm="Your review will be deleted, and the average rating of this place changes. This cannot be undone.">
+                <%- include("csrf") %>
+                <button class="btn btn-danger btn-small" aria-label="Delete your review" data-loading="Deleting…"><%- icon("trash") %><span data-label>Delete</span></button>
+            </form>
+        </div>
+    <% } %>
+</article>

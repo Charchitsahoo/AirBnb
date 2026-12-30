@@ -1,0 +1,19 @@
+<%# The stars and the text of a review, for the forms to write and to edit one.
+    Needs: review, with the values to start with %>
+<fieldset class="star-input">
+    <legend class="field-label">Your rating</legend>
+    <div>
+        <% for (let number = 1; number <= 5; number++) { %>
+            <label class="star">
+                <input class="visually-hidden" type="radio" name="rating" value="<%= number %>" <%= String(review.rating) === String(number) ? "checked" : "" %> required>
+                <%- icon("star") %>
+                <span class="visually-hidden"><%= count(number, "star") %></span>
+            </label>
+        <% } %>
+    </div>
+</fieldset>
+<div class="field">
+    <label for="comment">Your review</label>
+    <textarea id="comment" name="comment" rows="5" minlength="<%= MIN_COMMENT %>" maxlength="<%= MAX_COMMENT %>" placeholder="What did you like, and what should the next guests know?" required><%= review.comment %></textarea>
+    <p class="hint"><span>At least <%= MIN_COMMENT %> characters</span><span data-counter="comment"></span></p>
+</div>

@@ -1,5 +1,6 @@
 // Booking a stay, and what guests and hosts do with a booking afterwards
 const Booking = require("../models/booking");
+const Review = require("../models/review");
 const User = require("../models/user");
 const AppError = require("../utils/AppError");
 const { parseStay, getDateError, getStayErrors, getTotalPrice } = require("../utils/bookingRules");
@@ -67,7 +68,7 @@ async function bookForm(req, res) {
 
   let errors = [];
   if (stay.checkIn || stay.checkOut) {
-    errors = getStayErrors(stay);
+    errors = getStayErrors(stay, listing.maxGuests);
     if (errors.length === 0) errors = [await getTakenError(listing, stay, req.user)].filter(Boolean);
   }
   await showForm(res, 200, { listing, host, stay, errors });
@@ -79,7 +80,7 @@ async function create(req, res) {
   const stay = parseStay(req.body);
   const refuse = (status, errors) => showForm(res, status, { listing, host, stay, errors });
 
-  const errors = getStayErrors(stay);
+  const errors = getStayErrors(stay, listing.maxGuests);
   if (errors.length > 0) return refuse(400, errors);
 
   const taken = await getTakenError(listing, stay, req.user);
@@ -188,8 +189,11 @@ function hostBookings(req, res) {
 async function show(req, res) {
   await Booking.completePastStays();
   const { booking, isHost } = await findBooking(req);
-  await booking.populate([WITH_LISTING, WITH_GUEST, WITH_HOST]);
-  res.render("bookings/show", { booking, isHost, ...getFlash(req) });
+  const [review] = await Promise.all([
+    Review.findOne({ booking: booking._id }),
+    booking.populate([WITH_LISTING, WITH_GUEST, WITH_HOST]),
+  ]);
+  res.render("bookings/show", { booking, isHost, review, ...getFlash(req) });
 }
 
 // ---------- Changing a booking ----------

@@ -5,6 +5,7 @@ const listings = require("../controllers/listings");
 const { isLoggedIn, isHost, isOwner } = require("../middleware/auth");
 const { requireImageStorage, receiveImages } = require("../middleware/receiveImages");
 const { MAX_IMAGES } = require("../utils/imageRules");
+const reviewRoutes = require("./reviews");
 
 const router = express.Router();
 
@@ -21,6 +22,9 @@ router.get("/:id", listings.show);
 // Anyone with an account, except the owner
 router.get("/:id/book", isLoggedIn, bookings.bookForm);
 router.post("/:id/book", isLoggedIn, bookings.create);
+
+// Reviews from guests who stayed there
+router.use("/:id/reviews", reviewRoutes);
 
 // The listing's owner
 router.get("/:id/edit", isLoggedIn, isOwner, listings.editForm);

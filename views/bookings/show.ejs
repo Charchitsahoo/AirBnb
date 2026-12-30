@@ -56,6 +56,21 @@
                 </section>
             <% } %>
 
+            <% if (review) { %>
+                <section>
+                    <h2><%= isHost ? "Your guest's review" : "Your review" %></h2>
+                    <%- include("../partials/review-card", { review, author: booking.guest }) %>
+                </section>
+            <% } else if (!isHost && listing && booking.canBeReviewed()) { %>
+                <section>
+                    <h2>How was your stay?</h2>
+                    <p class="muted">Tell other guests what it was like.</p>
+                    <div class="booking-cancel">
+                        <a class="btn btn-primary" href="/listings/<%= listing.id %>?booking=<%= booking.id %>#write-review"><%- icon("star") %>Write a review</a>
+                    </div>
+                </section>
+            <% } %>
+
             <% if (isHost && status === "pending") { %>
                 <section>
                     <h2>Your answer</h2>

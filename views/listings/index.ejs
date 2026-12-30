@@ -1,6 +1,6 @@
 <%- include("../partials/page-start", { title: "Stays", hideNavSearch: true }) %>
 <%
-    const panelFilters = [search.title, search.country, search.minPrice, search.maxPrice].filter(Boolean).length;
+    const panelFilters = [search.title, search.description, search.country, search.minPrice, search.maxPrice, search.minRating].filter(Boolean).length;
     const heading = search.category ? categoryLabel(search.category) : isSearching ? "Search results" : "All stays";
 %>
 <div class="container">
@@ -29,6 +29,10 @@
                             <input id="filter-title" name="title" value="<%= search.title %>" type="text" maxlength="100">
                         </div>
                         <div class="field">
+                            <label for="filter-description">Description contains</label>
+                            <input id="filter-description" name="description" value="<%= search.description %>" type="text" maxlength="100" placeholder="Fireplace, pool, sea view">
+                        </div>
+                        <div class="field">
                             <label for="filter-country">Country</label>
                             <select id="filter-country" name="country">
                                 <option value="">Any country</option>
@@ -37,16 +41,31 @@
                                 <% } %>
                             </select>
                         </div>
-                        <div class="field-row">
-                            <div class="field">
-                                <label for="filter-min">Min price (&#8377;)</label>
-                                <input id="filter-min" name="minPrice" value="<%= search.minPrice %>" type="number" min="0" step="any" inputmode="decimal">
-                            </div>
-                            <div class="field">
-                                <label for="filter-max">Max price (&#8377;)</label>
-                                <input id="filter-max" name="maxPrice" value="<%= search.maxPrice %>" type="number" min="0" step="any" inputmode="decimal">
-                            </div>
+                        <div class="field">
+                            <label for="filter-rating">Guest rating</label>
+                            <select id="filter-rating" name="minRating">
+                                <option value="">Any rating</option>
+                                <% for (let rating of minRatings) { %>
+                                    <option value="<%= rating %>" <%= rating === search.minRating ? "selected" : "" %>><%= rating %> or higher</option>
+                                <% } %>
+                            </select>
                         </div>
+                        <fieldset>
+                            <legend class="field-label">Price per night</legend>
+                            <div class="field-row">
+                                <div class="input-group field">
+                                    <span class="input-prefix" aria-hidden="true">&#8377;</span>
+                                    <input name="minPrice" value="<%= search.minPrice %>" type="number" min="0" step="any" inputmode="decimal" placeholder="Min" aria-label="Minimum price">
+                                </div>
+                                <div class="input-group field">
+                                    <span class="input-prefix" aria-hidden="true">&#8377;</span>
+                                    <input name="maxPrice" value="<%= search.maxPrice %>" type="number" min="0" step="any" inputmode="decimal" placeholder="Max" aria-label="Maximum price">
+                                </div>
+                            </div>
+                            <% if (priceRange.lowest < priceRange.highest) { %>
+                                <p class="hint">Our places cost <%= formatPrice(priceRange.lowest) %> to <%= formatPrice(priceRange.highest) %>.</p>
+                            <% } %>
+                        </fieldset>
                         <div class="actions">
                             <a class="link" href="/listings">Clear all</a>
                             <button class="btn btn-primary btn-small">Show results</button>
@@ -57,6 +76,7 @@
                     <option value="">Newest first</option>
                     <option value="price-asc" <%= search.sort === "price-asc" ? "selected" : "" %>>Price: low to high</option>
                     <option value="price-desc" <%= search.sort === "price-desc" ? "selected" : "" %>>Price: high to low</option>
+                    <option value="rating" <%= search.sort === "rating" ? "selected" : "" %>>Highest rated</option>
                 </select>
             </div>
         </div>
@@ -67,16 +87,14 @@
             <% for (let filter of activeFilters) { %>
                 <li><a class="chip" href="<%= filter.removeUrl %>" aria-label="Remove filter: <%= filter.label %>"><%= filter.label %><%- icon("close") %></a></li>
             <% } %>
+            <li><a class="chip chip-clear" href="/listings">Clear all</a></li>
         </ul>
     <% } %>
 
-    <% if (notices.length > 0 || tripQuery) { %>
+    <% if (notices.length > 0) { %>
         <div class="results-messages">
             <% for (let notice of notices) { %>
                 <p class="message error" role="alert"><%- icon("alert") %><%= notice %></p>
-            <% } %>
-            <% if (tripQuery) { %>
-                <p class="message notice"><%- icon("info") %>Your dates and guests are filled in for you on each stay. They don't filter these results, so open a stay to see if it is free.</p>
             <% } %>
         </div>
     <% } %>
@@ -86,8 +104,8 @@
             <%- icon("search") %>
             <% if (isSearching) { %>
                 <h2>No listings match your search</h2>
-                <p class="muted">Try another place, or remove a filter.</p>
-                <a class="btn" href="/listings">See all stays</a>
+                <p class="muted"><%= isDateSearch ? "Try other dates, another place, or fewer filters." : "Try another place, or fewer filters." %></p>
+                <a class="btn" href="/listings">Clear all filters</a>
             <% } else { %>
                 <h2>There are no listings yet</h2>
                 <p class="muted">New places will show up here.</p>

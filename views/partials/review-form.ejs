@@ -1,0 +1,25 @@
+<%# Only shown to guests with a finished stay that they haven't reviewed.
+    Needs: listing, staysToReview, review (the values to start with), reviewErrors %>
+<form class="form panel" id="write-review" method="POST" action="/listings/<%= listing.id %>/reviews#write-review">
+    <%- include("csrf") %>
+    <h3>How was your stay?</h3>
+    <%- include("form-errors", { errors: reviewErrors }) %>
+    <% if (staysToReview.length === 1) { %>
+        <input type="hidden" name="booking" value="<%= staysToReview[0].id %>">
+        <p class="muted">You stayed here <%= formatStay(staysToReview[0].checkIn, staysToReview[0].checkOut) %>.</p>
+    <% } else { %>
+        <div class="field">
+            <label for="booking-choice">Which stay?</label>
+            <select id="booking-choice" name="booking">
+                <% for (let booking of staysToReview) { %>
+                    <option value="<%= booking.id %>" <%= booking.id === review.booking ? "selected" : "" %>><%= formatStay(booking.checkIn, booking.checkOut) %></option>
+                <% } %>
+            </select>
+        </div>
+    <% } %>
+    <%- include("review-fields") %>
+    <div class="actions">
+        <button class="btn btn-primary" data-loading="Publishing…"><span data-label>Publish review</span></button>
+    </div>
+    <p class="hint">Everyone can see your review, with your name and picture.</p>
+</form>

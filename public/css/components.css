@@ -536,6 +536,94 @@
   font-size: var(--text-base);
 }
 
+/* The price on the left and the rating on the right */
+.card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+/* ---------- Ratings ---------- */
+.rating {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.rating strong {
+  font-weight: 600;
+}
+
+.rating .icon {
+  align-self: center;
+  width: 14px;
+  height: 14px;
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+}
+
+.stars .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* The stars that weren't given */
+.stars[data-stars="1"] .icon:nth-child(n + 2),
+.stars[data-stars="2"] .icon:nth-child(n + 3),
+.stars[data-stars="3"] .icon:nth-child(n + 4),
+.stars[data-stars="4"] .icon:nth-child(n + 5) {
+  color: var(--color-border);
+}
+
+/* Five stars to choose from. They are radio buttons, so they also work with the keyboard. */
+.star-input > div {
+  display: flex;
+  width: fit-content;
+  margin-left: -8px;
+}
+
+.star {
+  position: relative;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-border-strong);
+  cursor: pointer;
+  transition: color var(--ease);
+}
+
+.star .icon {
+  width: 30px;
+  height: 30px;
+}
+
+/* The chosen star, and all stars before it */
+.star:has(:checked),
+.star:has(~ .star :checked) {
+  color: var(--color-text);
+}
+
+.star:has(:focus-visible) {
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .star-input > div:hover .star {
+    color: var(--color-border-strong);
+  }
+
+  .star-input > div:hover .star:hover,
+  .star-input > div:hover .star:has(~ .star:hover) {
+    color: var(--color-primary);
+  }
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

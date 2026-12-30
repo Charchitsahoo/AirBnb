@@ -1,5 +1,5 @@
-// The dates and guests someone picked in the search bar. They are carried from page to page
-// to fill in the booking form. They don't filter the search results.
+// The dates and guests someone picked in the search bar. They filter the results, and are
+// carried from page to page to fill in the booking form.
 const { isDate } = require("./dates");
 const toText = require("./toText");
 

@@ -1,0 +1,2 @@
+<%# The average of a listing's reviews, such as "★ 4.67 (12)". Needs: rating, { average, count } %>
+<span class="rating" role="img" aria-label="Rated <%= formatRating(rating.average) %> out of 5, <%= count(rating.count, "review") %>"><%- icon("star") %><strong><%= formatRating(rating.average) %></strong> <span class="muted">(<%= rating.count.toLocaleString("en-IN") %>)</span></span>

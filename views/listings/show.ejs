@@ -11,6 +11,7 @@
         <div>
             <h1><%= listing.title %></h1>
             <div class="listing-meta">
+                <% if (ratings.count > 0) { %><a class="listing-rating" href="#reviews"><%- icon("star") %><strong><%= formatRating(ratings.average) %></strong><span class="link"><%= count(ratings.count, "review") %></span></a><% } %>
                 <% if (place) { %><span><%- icon("pin") %><%= place %></span><% } %>
                 <% if (listing.category) { %><span class="badge"><%= categoryLabel(listing.category) %></span><% } %>
             </div>
@@ -46,6 +47,7 @@
                 <h2>Property details</h2>
                 <dl class="facts">
                     <div><%- icon("category-" + (listing.category || "Other").toLowerCase()) %><dt>Type of stay</dt><dd><%= categoryLabel(listing.category || "Other") %></dd></div>
+                    <div><%- icon("user") %><dt>Room for</dt><dd>Up to <%= count(listing.maxGuests, "guest") %></dd></div>
                     <% if (listing.location) { %><div><%- icon("pin") %><dt>City or area</dt><dd><%= listing.location %></dd></div><% } %>
                     <% if (listing.country) { %><div><%- icon("globe") %><dt>Country</dt><dd><%= listing.country %></dd></div><% } %>
                     <% if (listing.createdAt) { %><div><%- icon("calendar") %><dt>Listed</dt><dd><%= formatMonth(listing.createdAt) %></dd></div><% } %>
@@ -84,6 +86,8 @@
             <%- include("../partials/booked-dates") %>
         </aside>
     </div>
+
+    <%- include("../partials/reviews") %>
 </div>
 
 <div class="price-bar">

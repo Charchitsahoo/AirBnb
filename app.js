@@ -18,6 +18,7 @@ const viewHelpers = require("./utils/viewHelpers");
 const { isCloudinaryReady } = require("./config/cloudinary");
 const { MAX_IMAGES, MAX_IMAGE_MB, IMAGE_TYPES } = require("./utils/imageRules");
 const { DEFAULT_IMAGE_URL } = require("./utils/listingOptions");
+const { MIN_COMMENT, MAX_COMMENT } = require("./models/review");
 const { MAX_GUESTS } = require("./utils/trip");
 
 const app = express();
@@ -36,9 +37,11 @@ app.locals.currentUser = null;
 Object.assign(app.locals, viewHelpers, {
   DEFAULT_IMAGE_URL,
   IMAGE_TYPES,
+  MAX_COMMENT,
   MAX_GUESTS,
   MAX_IMAGES,
   MAX_IMAGE_MB,
+  MIN_COMMENT,
   canUploadPhotos: isCloudinaryReady,
 });
 

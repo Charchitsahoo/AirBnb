@@ -6,5 +6,8 @@
     </div>
     <h3 class="card-title"><a class="listing-link" href="/listings/<%= listing.id %><%= locals.tripQuery || "" %>"><%= listing.title %></a></h3>
     <p class="card-place muted"><%= [listing.location, listing.country].filter(Boolean).join(", ") %></p>
-    <p class="card-price"><%- include("price", { price: listing.price }) %></p>
+    <div class="card-bottom">
+        <p class="card-price"><%- include("price", { price: listing.price }) %></p>
+        <p><% if (listing.rating?.count > 0) { %><%- include("rating", { rating: listing.rating }) %><% } else { %><span class="muted">No reviews yet</span><% } %></p>
+    </div>
 </article>

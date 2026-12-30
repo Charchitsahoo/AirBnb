@@ -11,13 +11,14 @@ const app = require("./app");
 const { isCloudinaryReady } = require("./config/cloudinary");
 const { connectDB, disconnectDB } = require("./config/db");
 const Booking = require("./models/booking");
+const Review = require("./models/review");
 const User = require("./models/user");
 
 async function startServer() {
   try {
     await connectDB();
-    // Wait for the indexes that keep emails unique and prevent double bookings
-    await Promise.all([User.init(), Booking.init()]);
+    // Wait for the indexes that keep emails unique and prevent double bookings and double reviews
+    await Promise.all([User.init(), Booking.init(), Review.init()]);
   } catch (err) {
     console.error("Could not set up MongoDB:", err.message);
     process.exit(1);
