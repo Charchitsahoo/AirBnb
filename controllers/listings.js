@@ -6,29 +6,23 @@ const Review = require("../models/review");
 const User = require("../models/user");
 const AppError = require("../utils/AppError");
 const toText = require("../utils/toText");
+const findErrors = require("../utils/findErrors");
 const getValidationMessages = require("../utils/validationMessages");
 const findListing = require("../utils/findListing");
-const getListingPage = require("../utils/listingPage");
+const findListings = require("../utils/findListings");
 const { getRatingSummary } = require("../utils/listingRating");
-const getPage = require("../utils/getPage");
-const parsePage = require("../utils/parsePage");
+const getPriceRange = require("../utils/priceRange");
+const getReviewPage = require("../utils/reviewPage");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 const COUNTRIES = require("../utils/countries");
 const { tryToDeleteImages } = require("../utils/imageStorage");
 const { CATEGORIES } = require("../utils/listingOptions");
-const {
-  MIN_RATINGS,
-  NEWEST_FIRST,
-  parseSearch,
-  buildSearchUrl,
-  describeFilters,
-} = require("../utils/listingSearch");
+const { MIN_RATINGS, buildSearchUrl, describeFilters } = require("../utils/listingSearch");
 const { PUBLIC_USER_FIELDS } = require("../utils/profileRules");
 const { parseTrip, toTripQuery } = require("../utils/trip");
 const wantsJson = require("../utils/wantsJson");
 
 const FORM_CHOICES = { categories: CATEGORIES, countries: COUNTRIES };
-const REVIEWS_PER_PAGE = 6;
 
 // Picks out only the fields a visitor may set. The owner and the rating are never among them.
 function getListingData(body = {}) {
@@ -44,28 +38,15 @@ function getListingData(body = {}) {
   };
 }
 
-// The lowest and highest price of all listings, to give people an idea in the price filter
-async function getPriceRange() {
-  const [cheapest, dearest] = await Promise.all(
-    [1, -1].map((order) => Listing.findOne({ price: { $gte: 0 } }).sort({ price: order }).select("price"))
-  );
-  return { lowest: cheapest?.price, highest: dearest?.price };
-}
-
 // GET /listings
 async function index(req, res) {
-  const { values, filter, dates, sort, page: requestedPage, notices } = parseSearch(req.query);
-  if (dates) {
-    filter._id = { $nin: await Booking.findBookedListings(dates.checkIn, dates.checkOut) };
-  }
-
   const [result, countries, usedCategories, priceRange] = await Promise.all([
-    getListingPage(filter, sort, requestedPage),
+    findListings(req.query),
     Listing.distinct("country"),
     Listing.distinct("category"),
     getPriceRange(),
   ]);
-  const { listings: allListings, total, page, totalPages } = result;
+  const { listings: allListings, total, page, totalPages, values, dates, notices } = result;
 
   // Only categories that have listings (and the chosen one), each with a link that keeps
   // the rest of the search
@@ -106,7 +87,7 @@ async function create(req, res) {
   const data = getListingData(req.body);
   const listing = new Listing({ ...data, owner: req.user._id });
 
-  const error = listing.validateSync();
+  const error = await findErrors(listing);
   if (error) {
     if (wantsJson(req)) throw error; // sent by the script that uploads photos
     // Show the form again with what was typed
@@ -138,13 +119,7 @@ async function showListing(req, res, { listing, status = 200, review, reviewErro
     listing.owner ? User.findById(listing.owner).select(PUBLIC_USER_FIELDS) : null,
     Booking.findUpcoming(listing._id),
     getRatingSummary(listing._id),
-    getPage(Review, {
-      filter: { listing: listing._id },
-      sort: NEWEST_FIRST,
-      requestedPage: parsePage(req.query.reviewPage),
-      pageSize: REVIEWS_PER_PAGE,
-      populate: { path: "author", select: PUBLIC_USER_FIELDS },
-    }),
+    getReviewPage(listing._id, req.query.reviewPage),
     findStaysToReview(listing, req.user),
   ]);
 
@@ -209,7 +184,7 @@ async function update(req, res) {
     image: { filename: listing.image.filename, url: data.image.url },
   });
 
-  const error = listing.validateSync();
+  const error = await findErrors(listing);
   if (error) {
     return res.status(400).render("listings/edit", {
       ...FORM_CHOICES,

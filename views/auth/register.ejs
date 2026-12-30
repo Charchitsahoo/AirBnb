@@ -4,6 +4,7 @@
         <div class="auth-form">
             <h1>Create an Account</h1>
             <p class="muted">It's free. You can start hosting whenever you like.</p>
+            <%- include("../partials/google-button") %>
             <form class="form" method="POST" action="/register">
                 <%- include("../partials/csrf") %>
                 <%- include("../partials/form-errors") %>

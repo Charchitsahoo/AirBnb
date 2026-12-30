@@ -10,6 +10,7 @@ if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
 const app = require("./app");
 const { isCloudinaryReady } = require("./config/cloudinary");
 const { connectDB, disconnectDB } = require("./config/db");
+const { isGoogleReady } = require("./config/google");
 const Booking = require("./models/booking");
 const Review = require("./models/review");
 const User = require("./models/user");
@@ -33,7 +34,15 @@ async function startServer() {
     if (!isCloudinaryReady) {
       console.log("Photo uploads are off until the CLOUDINARY settings are filled in. See .env.example.");
     }
+    if (!isGoogleReady) {
+      console.log("Google sign-in is off until the GOOGLE settings are filled in. See .env.example.");
+    }
   });
+
+  // Render keeps connections open to use them again. If we close them first, visitors
+  // sometimes see a 502 error, so wait longer than Node's 5 seconds.
+  server.keepAliveTimeout = 120 * 1000;
+  server.headersTimeout = 121 * 1000;
 
   // Ctrl+C or a stop request from the host: finish open requests, then close the database
   const shutDown = () => {

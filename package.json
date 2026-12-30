@@ -1,7 +1,7 @@
 {
   "name": "majorproject",
   "version": "1.0.0",
-  "description": "",
+  "description": "Backend of Wanderlust, a place to find, book, host and review holiday homes",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -14,18 +14,23 @@
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.12.1",
     "connect-mongo": "^6.0.0",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "ejs": "^3.1.10",
-    "express": "^5.1.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
+    "helmet": "^8.3.1",
     "method-override": "^3.0.0",
-    "mongoose": "^8.20.2",
-    "multer": "^2.5.0"
+    "mongoose": "^9.14.2",
+    "multer": "^2.5.0",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "nodemon": "^3.1.15"
   },
   "engines": {
-    "node": ">=20.8"
+    "node": ">=20.19 <25"
   }
 }

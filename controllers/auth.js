@@ -1,10 +1,13 @@
 const User = require("../models/user");
 const toText = require("../utils/toText");
+const findErrors = require("../utils/findErrors");
 const getValidationMessages = require("../utils/validationMessages");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 const { SESSION_COOKIE, cookieOptions } = require("../config/session");
+const { getPendingGoogle, linkGoogle } = require("../utils/googleAccounts");
 
 const DUPLICATE_KEY = 11000;
+const GOOGLE_PROBLEMS = ["google-failed", "google-unverified", "google-other"]; // shown in red
 
 // Unlike toText, this keeps spaces, because they can be part of a password
 function toPassword(value) {
@@ -50,7 +53,7 @@ async function register(req, res) {
   const showErrors = (status, errors) =>
     res.status(status).render("auth/register", { username, email, errors });
 
-  const error = user.validateSync();
+  const error = await findErrors(user);
   if (error) return showErrors(400, getValidationMessages(error));
 
   const taken = await findTaken(user);
@@ -71,10 +74,12 @@ async function register(req, res) {
 
 // GET /login
 function loginForm(req, res) {
+  const { status } = req.query;
   res.render("auth/login", {
-    email: "",
+    email: getPendingGoogle(req.session)?.email || "", // about to connect Google to this account
     errors: [],
-    statusMessage: STATUS_MESSAGES.get(req.query.status),
+    statusMessage: STATUS_MESSAGES.get(status),
+    flashType: GOOGLE_PROBLEMS.includes(status) ? "error" : "notice",
   });
 }
 
@@ -89,12 +94,14 @@ async function login(req, res) {
       email,
       errors: ["Incorrect email or password"],
       statusMessage: null,
+      flashType: "notice",
     });
   }
 
   const { returnTo } = req.session; // read before logIn replaces the session
+  const isLinked = await linkGoogle(user, getPendingGoogle(req.session));
   await logIn(req, user);
-  res.redirect(303, returnTo || "/listings?status=logged-in");
+  res.redirect(303, returnTo || `/listings?status=${isLinked ? "google-linked" : "logged-in"}`);
 }
 
 // POST /logout
@@ -107,4 +114,4 @@ function logout(req, res, next) {
   });
 }
 
-module.exports = { registerForm, register, loginForm, login, logout };
+module.exports = { logIn, registerForm, register, loginForm, login, logout };

@@ -1318,6 +1318,28 @@
   margin-top: var(--space-2);
 }
 
+.btn-google {
+  margin-top: var(--space-5);
+}
+
+/* The word OR, with a line on both sides */
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
 .auth .photo {
   min-height: 620px;
   border-radius: 0;

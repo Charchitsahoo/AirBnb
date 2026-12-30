@@ -9,9 +9,9 @@ async function loadUser(req, res, next) {
   const { userId } = req.session;
   req.user = userId ? await User.findById(userId) : null;
   res.locals.currentUser = req.user;
-  if (req.user) {
-    res.set("Cache-Control", "no-store"); // don't show private pages again after logout
-  }
+  // Pages differ from person to person, so nothing between us and the browser may keep a copy.
+  // After logout, the browser shouldn't show private pages again either.
+  res.set("Cache-Control", req.user ? "no-store" : "private, no-cache");
   next();
 }
 

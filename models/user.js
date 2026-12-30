@@ -31,10 +31,15 @@ const userSchema = new Schema({
         match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address"],
         unique: true,
     },
-    // Set this to the plain password: it is replaced with a hash before saving
+    // Google's number for this person, if they continue with Google. It never changes, unlike
+    // an email address. "sparse" lets any number of accounts have none.
+    googleId: { type: String, unique: true, sparse: true, select: false },
+
+    // Set this to the plain password: it is replaced with a hash before saving.
+    // Accounts made with Google have none.
     password: {
         type: String,
-        required: [true, "Password is required"],
+        required: [function () { return !this.googleId; }, "Password is required"],
         minlength: [8, "Password must be at least 8 characters"],
         validate: {
             validator: (password) => Buffer.byteLength(password) <= MAX_PASSWORD_BYTES,
@@ -97,8 +102,14 @@ userSchema.pre("save", async function () {
 // Returns the user if the email and password are right, otherwise null
 userSchema.statics.findByCredentials = async function (email, password) {
     const user = await this.findOne({ email: email.toLowerCase() }).select("+password");
-    const matches = await bcrypt.compare(password, user ? user.password : DUMMY_HASH);
-    return user && matches ? user : null;
+    const matches = await bcrypt.compare(password, user?.password || DUMMY_HASH);
+    return user?.password && matches ? user : null;
+};
+
+// How this person can log in, such as ["Email and password", "Google"]
+userSchema.statics.getLoginMethods = async function (id) {
+    const user = await this.findById(id).select("+password +googleId").lean();
+    return [user?.password && "Email and password", user?.googleId && "Google"].filter(Boolean);
 };
 
 module.exports = mongoose.model("User", userSchema);

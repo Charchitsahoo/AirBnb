@@ -6,6 +6,7 @@ const AppError = require("../utils/AppError");
 const findListing = require("../utils/findListing");
 const { updateListingRating } = require("../utils/listingRating");
 const toText = require("../utils/toText");
+const findErrors = require("../utils/findErrors");
 const getValidationMessages = require("../utils/validationMessages");
 const { showListing } = require("./listings");
 
@@ -48,7 +49,7 @@ async function create(req, res) {
     author: req.user._id,
     booking: booking._id,
   });
-  const error = review.validateSync();
+  const error = await findErrors(review);
   if (error) {
     // Show the page again with what was typed
     return showListing(req, res, {
@@ -86,7 +87,7 @@ async function update(req, res) {
   const data = getReviewData(req.body);
   review.set(data);
 
-  const error = review.validateSync();
+  const error = await findErrors(review);
   if (error) {
     return showEditForm(res, 400, {
       listing: await findListing(review.listing),

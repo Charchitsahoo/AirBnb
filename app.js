@@ -4,18 +4,22 @@ const path = require("path");
 const express = require("express");
 const methodOverride = require("method-override");
 const { sessionMiddleware } = require("./config/session");
+const apiRoutes = require("./routes/api");
 const authRoutes = require("./routes/auth");
 const bookingRoutes = require("./routes/bookings");
 const hostRoutes = require("./routes/host");
 const listingRoutes = require("./routes/listings");
 const pageRoutes = require("./routes/pages");
 const profileRoutes = require("./routes/profile");
+const health = require("./controllers/health");
 const requireDatabase = require("./middleware/requireDatabase");
 const { loadUser } = require("./middleware/auth");
 const { provideCsrfToken, verifyCsrfToken } = require("./middleware/csrf");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const { securityHeaders, allowFrontend } = require("./middleware/security");
 const viewHelpers = require("./utils/viewHelpers");
 const { isCloudinaryReady } = require("./config/cloudinary");
+const { isGoogleReady } = require("./config/google");
 const { MAX_IMAGES, MAX_IMAGE_MB, IMAGE_TYPES } = require("./utils/imageRules");
 const { DEFAULT_IMAGE_URL } = require("./utils/listingOptions");
 const { MIN_COMMENT, MAX_COMMENT } = require("./models/review");
@@ -43,9 +47,14 @@ Object.assign(app.locals, viewHelpers, {
   MAX_IMAGE_MB,
   MIN_COMMENT,
   canUploadPhotos: isCloudinaryReady,
+  canUseGoogle: isGoogleReady,
 });
 
+app.use(securityHeaders);
+app.get("/health", health);
 app.use(express.static(path.join(__dirname, "public"))); // CSS, images and other static files
+
+app.use("/api", allowFrontend); // here, so that the website can also read error messages
 
 // Everything below needs the database, because sessions are stored there
 app.use(requireDatabase);
@@ -58,6 +67,7 @@ app.use(express.json()); // JSON request bodies
 app.use(methodOverride("_method")); // lets HTML forms send PUT and DELETE with ?_method=PUT
 app.use(verifyCsrfToken); // needs the form data, so it comes after the lines above
 
+app.use("/api", apiRoutes);
 app.use("/", pageRoutes);
 app.use("/", authRoutes);
 app.use("/listings", listingRoutes);

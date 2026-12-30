@@ -1,5 +1,6 @@
 const User = require("../models/user");
 const toText = require("../utils/toText");
+const findErrors = require("../utils/findErrors");
 const getValidationMessages = require("../utils/validationMessages");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 
@@ -19,9 +20,10 @@ function getProfileData(body = {}) {
 }
 
 // GET /profile
-function show(req, res) {
+async function show(req, res) {
   res.render("profile/profile", {
     user: req.user,
+    loginMethods: await User.getLoginMethods(req.user._id),
     statusMessage: STATUS_MESSAGES.get(req.query.status),
   });
 }
@@ -42,7 +44,7 @@ async function update(req, res) {
   const user = await User.findById(req.user._id);
   user.set(profile);
 
-  const error = user.validateSync();
+  const error = await findErrors(user);
   if (error) return showErrors(400, getValidationMessages(error));
 
   const taken = await User.exists({ username: user.username, _id: { $ne: user._id } });
