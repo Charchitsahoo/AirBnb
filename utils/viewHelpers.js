@@ -1,6 +1,7 @@
 // Functions that every page can use, such as <%- icon("pin") %>
 const { today, toDateText } = require("./dates");
 const { CATEGORY_LABELS } = require("./listingOptions");
+const { toRupees } = require("./paymentRules");
 const { photoUrl, photoSizes } = require("./photoUrl");
 
 // The icons are drawn in public/images/icons.svg. Only pass fixed names, never user input.
@@ -60,5 +61,6 @@ module.exports = {
   photoSizes,
   photoUrl,
   toDateText,
+  toRupees,
   today,
 };

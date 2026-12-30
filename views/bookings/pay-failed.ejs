@@ -1,0 +1,62 @@
+<%
+    const { payment, listing } = booking;
+    const canTryAgain = booking.canBePaid();
+    const isPaid = Boolean(payment.paidAt);
+
+    // What went wrong, and what it means for the guest's money
+    let title = "Your booking isn't paid yet";
+    let text = "Your payment didn't go through, so your booking isn't confirmed. Your dates are still held for you.";
+    if (payment.mustRefund) {
+        title = "Your payment came too late";
+        text = "Your dates were no longer held for you when the payment arrived, so this booking isn't confirmed. ";
+        text += payment.owesRefund
+            ? "We couldn't send your money back yet. Please open your booking and ask for it again later."
+            : "We are sending the full amount back to you.";
+    } else if (isPaid) {
+        title = "This booking isn't confirmed";
+        text = "You paid for it, but it was cancelled afterwards.";
+    } else if (booking.status === "cancelled") {
+        title = "This booking was cancelled";
+        text = "You cancelled it before it was paid.";
+    } else if (!canTryAgain) {
+        title = "The time to pay is over";
+        text = "Your booking wasn't paid in time, so its dates are no longer held for you.";
+    }
+%>
+<%- include("../partials/page-start", { title }) %>
+<div class="container">
+    <div class="pay-result">
+        <span class="pay-result-icon error"><%- icon("alert") %></span>
+        <h1><%= title %></h1>
+        <p class="muted"><%= text %></p>
+        <% if (!isPaid) { %><p class="muted">If money left your account anyway, press Check my payment.</p><% } %>
+        <div class="actions">
+            <% if (canTryAgain) { %>
+                <a class="btn btn-primary" href="/bookings/<%= booking.id %>/pay">Try again</a>
+            <% } else if (listing) { %>
+                <a class="btn btn-primary" href="/listings/<%= listing.id %>">Choose dates again</a>
+            <% } %>
+            <% if (!isPaid) { %>
+                <form method="POST" action="/bookings/<%= booking.id %>/pay/check">
+                    <%- include("../partials/csrf") %>
+                    <button class="btn" data-loading="Checking…"><span data-label>Check my payment</span></button>
+                </form>
+            <% } %>
+            <a class="btn" href="/bookings/<%= booking.id %>">See your booking</a>
+        </div>
+    </div>
+
+    <div class="checkout">
+        <div class="listing-body">
+            <section>
+                <h2>Payment</h2>
+                <%- include("../partials/payment-facts", { booking }) %>
+            </section>
+        </div>
+        <aside class="panel checkout-summary" aria-label="Your stay">
+            <%- include("../partials/stay-summary", { booking, showDates: true }) %>
+            <p class="booking-note">Booking reference <strong><%= booking.reference %></strong></p>
+        </aside>
+    </div>
+</div>
+<%- include("../partials/page-end") %>

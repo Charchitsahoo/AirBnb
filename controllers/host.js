@@ -27,9 +27,9 @@ async function register(req, res) {
 
 // GET /host/dashboard
 async function dashboard(req, res) {
-  await Booking.completePastStays();
+  await Booking.updateOldBookings();
   const ownListings = { owner: req.user._id };
-  const requests = { host: req.user._id, status: "pending" };
+  const requests = { ...Booking.forHost(req.user._id), status: "pending" };
   const [totalListings, recentListings, totalRequests, newestRequests, upcomingStays] =
     await Promise.all([
       Listing.countDocuments(ownListings),

@@ -1,0 +1,31 @@
+<%# The payment of a booking, and what was refunded. Needs: booking, with a payment %>
+<%
+    const { payment } = booking;
+    const METHODS = { card: "Card", upi: "UPI", netbanking: "Net banking", wallet: "Wallet", emi: "EMI", paylater: "Pay later" };
+    const REFUND_STATUSES = {
+        requested: "Sent to Razorpay, waiting for an answer",
+        pending: "On its way",
+        processed: "Done",
+        failed: "Didn't work, so no money was sent back",
+    };
+%>
+<dl class="facts">
+    <div><%- icon("check") %><dt>Payment status</dt><dd><%- include("payment-badge", { booking }) %></dd></div>
+    <div><%- icon("card") %><dt>Total amount</dt><dd><%= formatPrice(toRupees(payment.amount)) %></dd></div>
+    <% if (payment.paidAt) { %>
+        <div><%- icon("calendar") %><dt>Paid on</dt><dd><%= formatDate(payment.paidAt, "Asia/Kolkata") %></dd></div>
+        <% if (payment.paymentMethod) { %><div><%- icon("lock") %><dt>Paid with</dt><dd><%= METHODS[payment.paymentMethod] || payment.paymentMethod %></dd></div><% } %>
+        <div><%- icon("list") %><dt>Payment reference</dt><dd><%= payment.razorpayPaymentId %></dd></div>
+    <% } %>
+</dl>
+<% if (payment.refunds.length > 0) { %>
+    <ul class="refunds" aria-label="Refunds">
+        <% for (let refund of payment.refunds) { %>
+            <li>
+                <strong>Refund of <%= formatPrice(toRupees(refund.amount)) %></strong>
+                <span><%= REFUND_STATUSES[refund.status] %></span>
+                <span class="muted"><%= formatDate(refund.createdAt, "Asia/Kolkata") %><% if (refund.refundId) { %> &middot; <%= refund.refundId %><% } %></span>
+            </li>
+        <% } %>
+    </ul>
+<% } %>

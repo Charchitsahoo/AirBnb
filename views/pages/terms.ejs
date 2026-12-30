@@ -16,10 +16,19 @@
     </ul>
     <h2>Prices and bookings</h2>
     <ul>
-        <li>A booking is a request until the host confirms it.</li>
+        <% if (canPayOnline) { %>
+            <li>A booking is confirmed once it is paid. Until then, its dates are only held for a short time.</li>
+        <% } else { %>
+            <li>A booking is a request until the host confirms it.</li>
+        <% } %>
         <li>The total is the price per night multiplied by the number of nights. It doesn't change after you book, even if the host changes the price.</li>
         <li>Guests can cancel a confirmed stay until the day before check-in.</li>
-        <li>Wanderlust doesn't take payments yet.</li>
+        <% if (canPayOnline) { %>
+            <li>Payments are taken by Razorpay, in Indian rupees.</li>
+            <li>Cancelling a paid stay doesn't refund it automatically. The host decides how much goes back to the guest.</li>
+        <% } else { %>
+            <li>Wanderlust doesn't take payments yet.</li>
+        <% } %>
     </ul>
 </div>
 <%- include("../partials/page-end") %>

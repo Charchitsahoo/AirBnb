@@ -1,0 +1,16 @@
+<%# The place, dates and price of a booking, for the box at the side. Needs: booking, with its listing.
+    Optional: showDates, for pages that don't show them anywhere else %>
+<% const { listing } = booking; %>
+<% if (listing) { %>
+    <div class="checkout-place">
+        <div class="photo"><%- include("photo", { url: listing.coverUrl, sizes: "110px" }) %></div>
+        <div>
+            <h2><a class="listing-link" href="/listings/<%= listing.id %>"><%= listing.title %></a></h2>
+            <p class="muted"><%= [listing.location, listing.country].filter(Boolean).join(", ") %></p>
+        </div>
+    </div>
+<% } %>
+<% if (locals.showDates) { %>
+    <p><%= formatStay(booking.checkIn, booking.checkOut) %> <span class="muted">&middot; <%= count(booking.numberOfGuests, "guest") %></span></p>
+<% } %>
+<%- include("price-breakdown", { pricePerNight: booking.pricePerNight, nights: booking.totalNights, totalPrice: booking.totalPrice }) %>

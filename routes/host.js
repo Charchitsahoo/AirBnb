@@ -1,7 +1,9 @@
 const express = require("express");
 const bookings = require("../controllers/bookings");
 const host = require("../controllers/host");
+const payments = require("../controllers/payments");
 const { isLoggedIn, isGuest, isHost } = require("../middleware/auth");
+const { limitPayments } = require("../middleware/rateLimits");
 
 const router = express.Router();
 
@@ -19,5 +21,6 @@ router.get("/listings", isHost, host.listings);
 router.get("/bookings", isHost, bookings.hostBookings);
 router.post("/bookings/:id/confirm", isHost, bookings.confirm);
 router.post("/bookings/:id/reject", isHost, bookings.reject);
+router.post("/bookings/:id/refund", isHost, limitPayments, payments.refund);
 
 module.exports = router;

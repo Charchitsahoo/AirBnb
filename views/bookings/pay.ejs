@@ -1,0 +1,49 @@
+<%- include("../partials/page-start", { title: "Pay for your stay" }) %>
+<% const total = formatPrice(booking.totalPrice); %>
+<div class="container">
+    <a class="back-link" href="/bookings/<%= booking.id %>"><%- icon("chevron-left") %>Your booking</a>
+    <h1>Pay for your stay</h1>
+
+    <%# public/js/payment.js opens Razorpay's window. The amount shown here is never sent back. %>
+    <div class="checkout" data-pay="/bookings/<%= booking.id %>/pay" data-seconds="<%= secondsLeft %>">
+        <div class="listing-body">
+            <section>
+                <h2>Your dates are held for you</h2>
+                <p>You have <strong data-time-left><%= Math.ceil(secondsLeft / 60) %> minutes</strong> left to pay. After that, other guests can book these dates again.</p>
+                <p class="visually-hidden" role="status" data-time-warning></p>
+            </section>
+
+            <section>
+                <h2>Payment</h2>
+                <p>You pay in a secure window from Razorpay, by card, UPI, net banking or wallet. Wanderlust never sees your card or bank details.</p>
+                <% if (isTestMode) { %><p class="message notice"><%- icon("info") %>Test mode: no real money is moved.</p><% } %>
+                <p class="message error" role="alert" data-pay-message hidden><%- icon("alert") %><span></span></p>
+                <noscript><p class="message notice"><%- icon("info") %>Please turn on JavaScript to pay.</p></noscript>
+                <button class="btn btn-primary pay-button" type="button" data-pay-button><%- icon("lock") %><span data-label>Pay <%= total %></span></button>
+                <p class="muted">Your booking is confirmed as soon as Razorpay tells us that the payment worked.</p>
+            </section>
+
+            <section>
+                <h2>Already paid?</h2>
+                <p class="muted">If the connection was lost while you were paying, let us ask Razorpay before you try again.</p>
+                <div class="actions booking-cancel">
+                    <form method="POST" action="/bookings/<%= booking.id %>/pay/check">
+                        <%- include("../partials/csrf") %>
+                        <button class="btn" data-loading="Checking…"><span data-label>Check my payment</span></button>
+                    </form>
+                    <form method="POST" action="/bookings/<%= booking.id %>/cancel" data-confirm="Your booking will be cancelled, and the dates become free for other guests." data-confirm-yes="Cancel booking" data-confirm-no="Keep it">
+                        <%- include("../partials/csrf") %>
+                        <button class="btn btn-danger" data-loading="Cancelling…"><span data-label>Cancel booking</span></button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <aside class="panel checkout-summary" aria-label="Your stay">
+            <%- include("../partials/stay-summary", { booking, showDates: true }) %>
+            <p class="booking-note">Booking reference <strong><%= booking.reference %></strong></p>
+        </aside>
+    </div>
+</div>
+<script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+<%- include("../partials/page-end") %>

@@ -1,6 +1,7 @@
-// Slows down anyone who guesses passwords or fills the site with accounts and photos.
+// Slows down anyone who guesses passwords, fills the site with accounts and photos, or blocks dates.
 // The counts are kept in memory, which is enough while the site runs on one server.
 const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
+const { isRazorpayReady } = require("../config/razorpay");
 const AppError = require("../utils/AppError");
 const toText = require("../utils/toText");
 
@@ -35,7 +36,17 @@ const limitLogins = [
 
 const limitRegistrations = limitTo(50, { minutes: 60, keyGenerator: getAddress });
 
-// Use this one after isLoggedIn
-const limitUploads = limitTo(60, { minutes: 60, keyGenerator: (req) => req.user.id });
+// Use the ones below after isLoggedIn
+const getUser = (req) => req.user.id;
+const limitUploads = limitTo(60, { minutes: 60, keyGenerator: getUser });
+const limitPayments = limitTo(60, { minutes: 15, keyGenerator: getUser });
 
-module.exports = { limitLogins, limitRegistrations, limitUploads };
+// Unpaid bookings hold their dates for a while, so nobody can start one after the other
+const limitBookings = limitTo(20, {
+  minutes: 60,
+  keyGenerator: getUser,
+  skipFailedRequests: true,
+  skip: () => !isRazorpayReady,
+});
+
+module.exports = { limitLogins, limitRegistrations, limitUploads, limitPayments, limitBookings };

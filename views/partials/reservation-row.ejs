@@ -9,7 +9,8 @@
     </div>
     <div class="booking-row-side">
         <%- include("status-badge", { status: booking.status }) %>
+        <% if (booking.payment) { %><%- include("payment-badge", { booking }) %><% } %>
         <strong><%= formatPrice(booking.totalPrice) %></strong>
     </div>
-    <% if (booking.status === "pending") { %><%- include("booking-answer", { booking }) %><% } %>
+    <% if (booking.canBeAnswered()) { %><%- include("booking-answer", { booking }) %><% } %>
 </li>

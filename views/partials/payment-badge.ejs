@@ -1,0 +1,12 @@
+<%# Needs: booking, with a payment %>
+<%
+    const { payment } = booking;
+    const isOpen = booking.canBePaid();
+    const [label, look] = {
+        pending: [isOpen ? "Waiting for payment" : "Not paid", "pending"],
+        failed: [isOpen ? "Payment failed" : "Not paid", "rejected"],
+        paid: [payment.refundedAmount > 0 ? "Partly refunded" : "Paid", "confirmed"],
+        refunded: ["Refunded", ""],
+    }[payment.paymentStatus];
+%>
+<span class="badge status-<%= look || "refunded" %>"><%= label %></span>

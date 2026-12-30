@@ -17,5 +17,8 @@ module.exports = {
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID, // these three are for "Continue with Google"
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
+  RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID, // these three are for online payments
+  RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
+  RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
   FRONTEND_URL: process.env.FRONTEND_URL, // the website that may use the API
 };

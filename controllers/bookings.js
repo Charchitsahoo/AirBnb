@@ -1,4 +1,6 @@
-// Booking a stay, and what guests and hosts do with a booking afterwards
+// Booking a stay, and what guests and hosts do with a booking afterwards.
+// Paying for it is in controllers/payments.js.
+const { isRazorpayReady } = require("../config/razorpay");
 const Booking = require("../models/booking");
 const Review = require("../models/review");
 const User = require("../models/user");
@@ -8,6 +10,7 @@ const { countNights } = require("../utils/dates");
 const findListing = require("../utils/findListing");
 const getPage = require("../utils/getPage");
 const { parseSearch, NEWEST_FIRST } = require("../utils/listingSearch");
+const { HOLD_MINUTES, MIN_PRICE } = require("../utils/paymentRules");
 const { PUBLIC_USER_FIELDS } = require("../utils/profileRules");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 const toText = require("../utils/toText");
@@ -22,7 +25,7 @@ function getFlash(req) {
   const { status } = req.query;
   return {
     statusMessage: STATUS_MESSAGES.get(status),
-    flashType: status === "booking-closed" ? "error" : "success",
+    flashType: ["booking-closed", "refund-failed"].includes(status) ? "error" : "success",
   };
 }
 
@@ -47,7 +50,23 @@ async function getTakenError(listing, stay, user) {
     : "Some of these nights are already booked. Please choose other dates.";
 }
 
-// The page to check a stay before sending the request
+// Without Razorpay, guests send a request that the host answers
+const mustBePaid = (listing) => isRazorpayReady && listing.price >= MIN_PRICE;
+
+// Finds the booking that this guest has just started for the same stay, but hasn't paid yet
+async function findStartedBooking(listing, stay, user) {
+  const booking = await Booking.findOne({
+    listing: listing._id,
+    guest: user._id,
+    status: "pending",
+    checkIn: stay.checkIn,
+    checkOut: stay.checkOut,
+    numberOfGuests: stay.guests,
+  });
+  return booking?.canBePaid() ? booking : null;
+}
+
+// The page to check a stay before sending the request, or before paying
 async function showForm(res, status, { listing, host, stay, errors }) {
   const nights = getDateError(stay) ? 0 : countNights(stay.checkIn, stay.checkOut);
   res.status(status).render("bookings/new", {
@@ -58,6 +77,8 @@ async function showForm(res, status, { listing, host, stay, errors }) {
     nights,
     totalPrice: getTotalPrice(listing.price, nights),
     upcoming: await Booking.findUpcoming(listing._id),
+    mustBePaid: mustBePaid(listing),
+    HOLD_MINUTES,
   });
 }
 
@@ -83,6 +104,11 @@ async function create(req, res) {
   const errors = getStayErrors(stay, listing.maxGuests);
   if (errors.length > 0) return refuse(400, errors);
 
+  // Pressing the button twice, or coming back to it, leads to the same booking
+  const started = await findStartedBooking(listing, stay, req.user);
+  if (started) return res.redirect(303, `/bookings/${started.id}/pay`);
+
+  await Booking.releaseExpiredHolds({ listing: listing._id });
   const taken = await getTakenError(listing, stay, req.user);
   if (taken) return refuse(409, [taken]);
 
@@ -100,9 +126,11 @@ async function create(req, res) {
   // The total that the guest saw is only compared, never used. If it is different, for example
   // because the host just changed the price, the guest should see the right one first.
   if (Number(toText(req.body.shownTotal)) !== booking.totalPrice) {
-    return refuse(409, ["The total has changed. Please check it and send your request again."]);
+    return refuse(409, ["The total has changed. Please check it and try again."]);
   }
 
+  // From here on, the dates are held for this guest only
+  if (mustBePaid(listing)) booking.waitForPayment();
   try {
     await booking.save();
   } catch (err) {
@@ -110,7 +138,8 @@ async function create(req, res) {
     // Someone else booked in the last moment: the unique index caught it
     return refuse(409, ["These nights were just booked by someone else. Please choose other dates."]);
   }
-  res.redirect(303, `/bookings/${booking.id}?status=booking-requested`);
+  const next = booking.isUnpaid() ? "/pay" : "?status=booking-requested";
+  res.redirect(303, `/bookings/${booking.id}${next}`);
 }
 
 // ---------- Looking at bookings ----------
@@ -119,14 +148,14 @@ async function create(req, res) {
 async function findBooking(req) {
   const booking = await Booking.findById(req.params.id);
   const isGuest = Boolean(booking?.guest.equals(req.user._id));
-  const isHost = Boolean(booking?.host.equals(req.user._id));
+  const isHost = Boolean(booking?.isForHost(req.user._id));
   if (!isGuest && !isHost) throw new AppError(404, "Booking not found");
   return { booking, isGuest, isHost };
 }
 
 // One page of bookings, with a tab for each status
 async function showList(req, res, { view, url, whose, populate }) {
-  await Booking.completePastStays();
+  await Booking.updateOldBookings();
   const requested = toText(req.query.show);
   const show = Booking.STATUSES.includes(requested) ? requested : "";
 
@@ -157,7 +186,7 @@ async function showList(req, res, { view, url, whose, populate }) {
         count: countOf(status),
         url: `${url}?show=${status}`,
         isCurrent: status === show,
-      })),
+      })).filter(({ label, count, isCurrent }) => label !== "expired" || count > 0 || isCurrent),
     ],
     previousUrl: page > 1 ? pageUrl(page - 1) : null,
     nextUrl: page < totalPages ? pageUrl(page + 1) : null,
@@ -180,14 +209,14 @@ function hostBookings(req, res) {
   return showList(req, res, {
     view: "host/host-bookings",
     url: "/host/bookings",
-    whose: { host: req.user._id },
+    whose: Booking.forHost(req.user._id),
     populate: [WITH_LISTING, WITH_GUEST],
   });
 }
 
 // GET /bookings/:id
 async function show(req, res) {
-  await Booking.completePastStays();
+  await Booking.updateOldBookings();
   const { booking, isHost } = await findBooking(req);
   const [review] = await Promise.all([
     Review.findOne({ booking: booking._id }),
@@ -229,7 +258,17 @@ function confirm(req, res) {
 
 // POST /host/bookings/:id/reject
 function reject(req, res) {
-  return answer(req, res, { status: "rejected", isAllowed: (booking) => booking.status === "pending" });
+  return answer(req, res, { status: "rejected", isAllowed: (booking) => booking.canBeAnswered() });
 }
 
-module.exports = { bookForm, create, guestBookings, hostBookings, show, cancel, confirm, reject };
+module.exports = {
+  bookForm,
+  create,
+  guestBookings,
+  hostBookings,
+  findBooking,
+  show,
+  cancel,
+  confirm,
+  reject,
+};

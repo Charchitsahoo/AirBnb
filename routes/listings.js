@@ -3,7 +3,7 @@ const bookings = require("../controllers/bookings");
 const images = require("../controllers/images");
 const listings = require("../controllers/listings");
 const { isLoggedIn, isHost, isOwner } = require("../middleware/auth");
-const { limitUploads } = require("../middleware/rateLimits");
+const { limitBookings, limitUploads } = require("../middleware/rateLimits");
 const { requireImageStorage, receiveImages } = require("../middleware/receiveImages");
 const { MAX_IMAGES } = require("../utils/imageRules");
 const reviewRoutes = require("./reviews");
@@ -22,7 +22,7 @@ router.get("/:id", listings.show);
 
 // Anyone with an account, except the owner
 router.get("/:id/book", isLoggedIn, bookings.bookForm);
-router.post("/:id/book", isLoggedIn, bookings.create);
+router.post("/:id/book", isLoggedIn, limitBookings, bookings.create);
 
 // Reviews from guests who stayed there
 router.use("/:id/reviews", reviewRoutes);

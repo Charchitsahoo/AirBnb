@@ -633,6 +633,7 @@
   background: var(--color-bg-soft);
   font-size: var(--text-xs);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .photo .badge {
@@ -656,6 +657,11 @@
 .status-confirmed {
   color: var(--color-success);
   background: var(--color-success-soft);
+}
+
+.status-refunded {
+  color: var(--color-notice);
+  background: var(--color-notice-soft);
 }
 
 .status-rejected {

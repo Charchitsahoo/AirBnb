@@ -1,0 +1,35 @@
+<%- include("../partials/page-start", { title: "Your payments" }) %>
+<div class="container">
+    <a class="back-link" href="/bookings"><%- icon("chevron-left") %>Your bookings</a>
+    <h1>Your payments</h1>
+
+    <% if (total === 0) { %>
+        <div class="empty-state">
+            <%- icon("card") %>
+            <h2>No payments yet</h2>
+            <p class="muted">When you pay for a stay, it will show up here.</p>
+            <a class="btn btn-primary" href="/listings">Find a place</a>
+        </div>
+    <% } else { %>
+        <ul class="manage-list">
+            <% for (let booking of bookings) { %>
+                <% const { payment, listing } = booking; %>
+                <li class="booking-row">
+                    <div class="photo"><%- include("../partials/photo", { url: listing?.coverUrl, sizes: "110px" }) %></div>
+                    <div>
+                        <h2><a class="listing-link" href="/bookings/<%= booking.id %>"><%= listing?.title || "A listing that was deleted" %></a></h2>
+                        <p><%= formatStay(booking.checkIn, booking.checkOut) %></p>
+                        <p class="muted">Paid on <%= formatDate(payment.paidAt, "Asia/Kolkata") %> &middot; <%= payment.razorpayPaymentId %></p>
+                    </div>
+                    <div class="booking-row-side">
+                        <%- include("../partials/payment-badge", { booking }) %>
+                        <strong><%= formatPrice(toRupees(payment.amount)) %></strong>
+                        <% if (payment.refundedAmount > 0) { %><span class="muted"><%= formatPrice(toRupees(payment.refundedAmount)) %> refunded</span><% } %>
+                    </div>
+                </li>
+            <% } %>
+        </ul>
+        <%- include("../partials/pagination") %>
+    <% } %>
+</div>
+<%- include("../partials/page-end") %>

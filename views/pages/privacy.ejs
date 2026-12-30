@@ -9,12 +9,17 @@
         <li>What you add to your profile: full name, phone number, bio and picture.</li>
         <li>The listings you create. Photos you upload are kept by Cloudinary, an image storage service, until you delete them.</li>
         <li>Your bookings: the place, dates, number of guests, price and status.</li>
+        <% if (canPayOnline) { %><li>Your payments: the amount, date, way of paying, status and Razorpay's reference. Never your card or bank details.</li><% } %>
         <li>The reviews you write, until you delete them or the listing is deleted.</li>
     </ul>
     <h2>What other people can see</h2>
     <p>If you have a listing, visitors can see your name, picture, bio and the month you joined. If you book a place, its host sees the same about you, together with your booking. If you write a review, everyone can see it with your name, picture and the date. Visitors can see which dates of a place are booked, but not by whom. Your email address and phone number are never shown to other people.</p>
     <h2>Cookies</h2>
     <p>We use one cookie. It keeps you logged in and protects the forms on this site. We don't use cookies for advertising or tracking.</p>
+    <% if (canPayOnline) { %>
+        <h2>Payments</h2>
+        <p>When you press Pay, Razorpay's window opens and receives your name, email address, phone number (if you added one) and the amount. What you type there goes straight to Razorpay, which can use cookies of its own.</p>
+    <% } %>
     <h2>Other websites</h2>
     <p>If you choose Continue with Google, Google learns that you use this site. Fonts also come from Google, and many photos come from other websites such as Unsplash. When a page loads them, those websites receive your IP address, as with any website you visit.</p>
 </div>

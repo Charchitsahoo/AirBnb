@@ -3,16 +3,26 @@
     const topics = [
         { id: "guests", title: "Finding a place", questions: [
             ["How do I search for a stay?", "Type a city or country into the search bar, add your dates and guests, or pick a category. On the results page you can also filter by name, description, country, price and guest rating, and sort by price or rating."],
-            ["How do I book a stay?", "Open a stay, choose your dates and guests, and press Reserve. After you check the total and send your request, the host confirms or rejects it."],
+            ["How do I book a stay?", canPayOnline
+                ? "Open a stay, choose your dates and guests, and press Reserve. After you check the total, we hold your dates while you pay. Your stay is confirmed as soon as the payment works."
+                : "Open a stay, choose your dates and guests, and press Reserve. After you check the total and send your request, the host confirms or rejects it."],
             ["Can I cancel a booking?", "Yes, under Your bookings in the menu. You can take back a request at any time, and cancel a confirmed stay until the day before check-in."],
-            ["Do I have to pay?", "Not on Wanderlust. Payments aren't available yet, so you are never charged here."],
+            ...(canPayOnline ? [
+                ["How do I pay?", "In a secure window from Razorpay, by card, UPI, net banking or wallet. Wanderlust never sees your card or bank details."],
+                ["What if my payment doesn't work?", "Your dates stay held for you for a few minutes, so you can try again. If money left your account but your booking isn't confirmed, open the booking and press Check my payment."],
+                ["Do I get my money back if I cancel?", "Not automatically. After you cancel, the host decides how much to refund. You can follow a refund on the page of your booking."],
+            ] : [
+                ["Do I have to pay?", "Not on Wanderlust. Payments aren't available yet, so you are never charged here."],
+            ]),
             ["What happens when I search with dates?", "You only see places that are free on every night you picked. Choose both a check-in and a check-out date for this."],
             ["Who can write a review?", "Only guests who booked a place and finished their stay, once for each stay. You can change or delete your own review at any time."],
         ] },
         { id: "hosting", title: "Hosting", questions: [
             ["How do I become a host?", "Create an account, then choose Become a Host in the menu. It's free and takes one click."],
             ["How do I change or remove a listing?", "Open Your listings from the menu, then choose Edit or Delete. Only you can change your own listings."],
-            ["How do bookings work for hosts?", "New requests show up on your Host Dashboard. They hold their dates until you confirm or reject them, so please answer soon."],
+            ["How do bookings work for hosts?", canPayOnline
+                ? "Guests pay when they book, so a stay is confirmed without your answer and shows up under Reservations. Requests for free stays wait for you to confirm or reject them."
+                : "New requests show up on your Host Dashboard. They hold their dates until you confirm or reject them, so please answer soon."],
             ["Why can't I delete my listing?", "A listing can't be deleted while it has requests or stays that aren't finished yet."],
             ["Can I remove a review of my place?", "No. Only the guest who wrote a review can change or delete it."],
             ["Which photos can I add?", `Up to ${MAX_IMAGES} JPEG, PNG or WebP photos for each listing, each up to ${MAX_IMAGE_MB} MB. The first one is the cover.`],

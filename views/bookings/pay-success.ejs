@@ -1,0 +1,35 @@
+<%- include("../partials/page-start", { title: "Your stay is confirmed" }) %>
+<div class="container">
+    <div class="pay-result">
+        <span class="pay-result-icon success"><%- icon("check") %></span>
+        <h1>Your stay is confirmed</h1>
+        <p class="muted">Thank you! We received your payment<% if (booking.host) { %>, and <%= booking.host.displayName %> is expecting you<% } %>.</p>
+        <p>Booking reference <strong><%= booking.reference %></strong></p>
+    </div>
+
+    <div class="checkout">
+        <div class="listing-body">
+            <section>
+                <h2>Your trip</h2>
+                <dl class="facts">
+                    <div><%- icon("calendar") %><dt>Check-in</dt><dd><%= formatDate(booking.checkIn) %></dd></div>
+                    <div><%- icon("calendar") %><dt>Check-out</dt><dd><%= formatDate(booking.checkOut) %></dd></div>
+                    <div><%- icon("user") %><dt>Guests</dt><dd><%= booking.numberOfGuests %></dd></div>
+                </dl>
+            </section>
+            <section>
+                <h2>Payment</h2>
+                <%- include("../partials/payment-facts", { booking }) %>
+            </section>
+            <div class="actions">
+                <a class="btn btn-primary" href="/bookings/<%= booking.id %>">See your booking</a>
+                <a class="btn" href="/bookings/payments">Your payments</a>
+            </div>
+        </div>
+
+        <aside class="panel checkout-summary" aria-label="Your stay">
+            <%- include("../partials/stay-summary", { booking }) %>
+        </aside>
+    </div>
+</div>
+<%- include("../partials/page-end") %>

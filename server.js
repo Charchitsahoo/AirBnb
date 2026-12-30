@@ -11,6 +11,7 @@ const app = require("./app");
 const { isCloudinaryReady } = require("./config/cloudinary");
 const { connectDB, disconnectDB } = require("./config/db");
 const { isGoogleReady } = require("./config/google");
+const { isRazorpayReady, isTestMode } = require("./config/razorpay");
 const Booking = require("./models/booking");
 const Review = require("./models/review");
 const User = require("./models/user");
@@ -36,6 +37,11 @@ async function startServer() {
     }
     if (!isGoogleReady) {
       console.log("Google sign-in is off until the GOOGLE settings are filled in. See .env.example.");
+    }
+    if (!isRazorpayReady) {
+      console.log("Online payments are off until the RAZORPAY settings are filled in. See .env.example.");
+    } else if (isTestMode) {
+      console.log("Razorpay is in test mode: no real money is moved.");
     }
   });
 

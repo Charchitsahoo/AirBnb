@@ -1,10 +1,10 @@
 <%- include("../partials/page-start", { title: isHost ? "Reservation" : "Your booking" }) %>
 <%
-    const { listing, status } = booking;
-    const place = [listing?.location, listing?.country].filter(Boolean).join(", ");
+    const { listing, status, payment } = booking;
     const hostName = booking.host?.displayName;
     const guestName = booking.guest?.displayName;
-    const isLate = status === "pending" && !booking.canBeConfirmed();
+    const isLate = booking.canBeAnswered() && !booking.canBeConfirmed();
+    const isPaid = Boolean(payment?.paidAt);
 
     // The other person: guests see the host, hosts see the guest
     const person = isHost ? booking.guest : booking.host;
@@ -17,7 +17,18 @@
         cancelled: isHost ? `${guestName || "The guest"} cancelled this booking.` : "You cancelled this booking.",
         rejected: isHost ? "You rejected this request." : `${hostName || "The host"} couldn't accept this request.`,
         completed: "This stay is over.",
+        expired: "This booking wasn't paid in time, so its dates are free again.",
     };
+    if (booking.isUnpaid()) explanations.pending = "Your dates are held for you, but only until the time to pay is over.";
+    if (isPaid) explanations.confirmed = "This stay is paid and confirmed.";
+    if (payment?.mustRefund) explanations[status] = "Your payment came too late to confirm this booking, so the full amount goes back to you.";
+    if (payment?.owesRefund) explanations[status] = "Your payment came too late to confirm this booking. We couldn't send the money back yet.";
+
+    // Cancelling and refunding are two separate things
+    let cancelText = "You can take back your request at any time.";
+    if (status === "confirmed") cancelText = "You can cancel until the day before check-in.";
+    if (booking.isUnpaid()) cancelText = "You haven't paid yet, so you can cancel at any time.";
+    const refundNote = `Your money doesn't come back automatically. ${hostName || "The host"} decides about a refund.`;
     const lateNote = isHost
         ? "The check-in day has passed, so this request can't be confirmed any more."
         : `The check-in day has passed without an answer from ${hostName || "the host"}.`;
@@ -38,9 +49,30 @@
                     <div><%- icon("calendar") %><dt>Check-in</dt><dd><%= formatDate(booking.checkIn) %></dd></div>
                     <div><%- icon("calendar") %><dt>Check-out</dt><dd><%= formatDate(booking.checkOut) %></dd></div>
                     <div><%- icon("user") %><dt>Guests</dt><dd><%= booking.numberOfGuests %></dd></div>
-                    <div><%- icon("check") %><dt>Requested on</dt><dd><%= formatDate(booking.createdAt, "Asia/Kolkata") %></dd></div>
+                    <div><%- icon("check") %><dt><%= payment ? "Booked on" : "Requested on" %></dt><dd><%= formatDate(booking.createdAt, "Asia/Kolkata") %></dd></div>
                 </dl>
             </section>
+
+            <% if (payment) { %>
+                <section>
+                    <h2>Payment</h2>
+                    <%- include("../partials/payment-facts", { booking }) %>
+                    <% if (booking.canBePaid()) { %>
+                        <div class="booking-cancel"><a class="btn btn-primary" href="/bookings/<%= booking.id %>/pay">Pay now</a></div>
+                    <% } else if (payment.owesRefund) { %>
+                        <form class="booking-cancel" method="POST" action="/bookings/<%= booking.id %>/pay/check">
+                            <%- include("../partials/csrf") %>
+                            <button class="btn btn-primary" data-loading="Asking…"><span data-label>Ask for my refund again</span></button>
+                        </form>
+                    <% } else if (!isHost && !isPaid) { %>
+                        <form class="booking-cancel" method="POST" action="/bookings/<%= booking.id %>/pay/check">
+                            <%- include("../partials/csrf") %>
+                            <p class="muted">If money left your account anyway, let us ask Razorpay.</p>
+                            <button class="btn" data-loading="Checking…"><span data-label>Check my payment</span></button>
+                        </form>
+                    <% } %>
+                </section>
+            <% } %>
 
             <% if (person) { %>
                 <section>
@@ -71,16 +103,40 @@
                 </section>
             <% } %>
 
-            <% if (isHost && status === "pending") { %>
+            <% if (isHost && booking.canBeAnswered()) { %>
                 <section>
                     <h2>Your answer</h2>
                     <%- include("../partials/booking-answer", { booking }) %>
                 </section>
+            <% } else if (isHost && payment?.unansweredRefund) { %>
+                <section>
+                    <h2>Refund</h2>
+                    <p class="muted">Razorpay didn't answer when this refund was sent. Send it again to be sure. The money can't go back twice.</p>
+                    <form class="booking-cancel" method="POST" action="/host/bookings/<%= booking.id %>/refund">
+                        <%- include("../partials/csrf") %>
+                        <button class="btn btn-primary" data-loading="Sending…"><span data-label>Send it again</span></button>
+                    </form>
+                </section>
+            <% } else if (isHost && booking.canBeRefunded()) { %>
+                <% const refundable = toRupees(payment.refundable); %>
+                <section>
+                    <h2>Refund</h2>
+                    <p class="muted">Your guest cancelled after paying. You decide how much goes back to them. A refund can't be taken back.</p>
+                    <form class="refund-form" method="POST" action="/host/bookings/<%= booking.id %>/refund" data-confirm="The amount will go back to <%= guestName || "your guest" %>. This cannot be undone." data-confirm-yes="Send refund">
+                        <%- include("../partials/csrf") %>
+                        <input type="hidden" name="shownRefunded" value="<%= payment.refundRequested %>">
+                        <div class="field">
+                            <label for="amount">Amount in ₹, up to <%= formatPrice(refundable) %></label>
+                            <input id="amount" name="amount" type="number" min="1" max="<%= refundable %>" step="0.01" value="<%= refundable %>" required>
+                        </div>
+                        <button class="btn" data-loading="Sending…"><span data-label>Send refund</span></button>
+                    </form>
+                </section>
             <% } else if (!isHost && booking.canBeCancelled()) { %>
                 <section>
                     <h2>Change of plans?</h2>
-                    <p class="muted"><%= status === "confirmed" ? "You can cancel until the day before check-in." : "You can take back your request at any time." %></p>
-                    <form class="booking-cancel" method="POST" action="/bookings/<%= booking.id %>/cancel" data-confirm="Your booking will be cancelled, and the dates become free for other guests. This cannot be undone." data-confirm-yes="Cancel booking" data-confirm-no="Keep it">
+                    <p class="muted"><%= cancelText %><% if (isPaid) { %> <%= refundNote %><% } %></p>
+                    <form class="booking-cancel" method="POST" action="/bookings/<%= booking.id %>/cancel" data-confirm="Your booking will be cancelled, and the dates become free for other guests. This cannot be undone.<%= isPaid ? ` ${refundNote}` : "" %>" data-confirm-yes="Cancel booking" data-confirm-no="Keep it">
                         <%- include("../partials/csrf") %>
                         <button class="btn btn-danger" data-loading="Cancelling…"><span data-label>Cancel booking</span></button>
                     </form>
@@ -89,17 +145,9 @@
         </div>
 
         <aside class="panel checkout-summary" aria-label="Price">
-            <% if (listing) { %>
-                <div class="checkout-place">
-                    <div class="photo"><%- include("../partials/photo", { url: listing.coverUrl, sizes: "110px" }) %></div>
-                    <div>
-                        <h2><a class="listing-link" href="/listings/<%= listing.id %>"><%= listing.title %></a></h2>
-                        <p class="muted"><%= place %></p>
-                    </div>
-                </div>
-            <% } %>
-            <%- include("../partials/price-breakdown", { pricePerNight: booking.pricePerNight, nights: booking.totalNights, totalPrice: booking.totalPrice }) %>
-            <p class="booking-note">Price at the time of booking. Wanderlust doesn't take payments yet, so nothing was charged.</p>
+            <%- include("../partials/stay-summary", { booking }) %>
+            <p class="booking-note">Price at the time of booking.<% if (!payment) { %> Nothing was charged on Wanderlust.<% } %></p>
+            <p class="booking-note">Booking reference <strong><%= booking.reference %></strong></p>
         </aside>
     </div>
 </div>
