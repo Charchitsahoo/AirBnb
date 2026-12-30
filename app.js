@@ -2,6 +2,7 @@
 require("./config/env"); // first, because Express reads NODE_ENV when it loads
 const path = require("path");
 const express = require("express");
+const methodOverride = require("method-override");
 const listingRoutes = require("./routes/listings");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
@@ -13,6 +14,7 @@ app.set("views", path.join(__dirname, "views")); // all EJS files are in the vie
 app.use(express.static(path.join(__dirname, "public"))); // CSS, images and other static files
 app.use(express.urlencoded({ extended: true })); // form data sent by HTML forms
 app.use(express.json()); // JSON request bodies
+app.use(methodOverride("_method")); // lets HTML forms send PUT and DELETE with ?_method=PUT
 
 app.get("/", (req, res) => {
   res.send("Hi, I am the root");

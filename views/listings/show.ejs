@@ -7,7 +7,11 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <% if (statusMessage) { %>
+        <p class="message success" role="status"><%= statusMessage %></p>
+    <% } %>
     <h3>Listing Details:</h3>
+    <img class="listing-photo" src="<%= listing.image.url %>" alt="<%= listing.title %>">
     <ul>
         <li><%= listing.title %></li>
         <li><%= listing.description %></li>
@@ -18,6 +22,14 @@
         <% } %>
         <li><%= listing.location %></li>
         <li><%= listing.country %></li>
+        <li>Category: <%= listing.category %></li>
     </ul>
+    <div class="actions">
+        <a href="/listings/<%= listing.id %>/edit">Edit</a>
+        <form method="POST" action="/listings/<%= listing.id %>?_method=DELETE" onsubmit="return confirm('Delete this listing? This cannot be undone.')">
+            <button>Delete</button>
+        </form>
+    </div>
+    <a href="/listings">Back to all listings</a>
 </body>
 </html>

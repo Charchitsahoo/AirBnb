@@ -5,3 +5,98 @@ body {
   font-family: Arial, sans-serif;
   line-height: 1.5;
 }
+
+img {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+/* Success and error messages */
+.message {
+  padding: 8px 12px;
+  border: 1px solid;
+}
+
+.message.success {
+  color: #14532d;
+  background: #f0fdf4;
+}
+
+.message.error {
+  color: #7f1d1d;
+  background: #fef2f2;
+}
+
+/* Links and buttons that sit side by side */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+/* Create and edit forms: each label above its field */
+.listing-form label,
+.listing-form input,
+.listing-form select,
+.listing-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.listing-form label {
+  margin-top: 12px;
+}
+
+.listing-form button {
+  margin: 16px 0;
+}
+
+/* Search form and listing cards: as many columns as fit the screen */
+.search-form,
+.listing-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+}
+
+.search-form {
+  align-items: end;
+  margin: 16px 0;
+}
+
+.search-form input,
+.search-form select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+}
+
+.search-form .actions {
+  margin: 0;
+}
+
+.listing-cards {
+  padding: 0;
+  list-style: none;
+}
+
+.listing-cards img {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+}
+
+.listing-photo {
+  max-height: 400px;
+}

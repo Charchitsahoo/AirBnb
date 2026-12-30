@@ -7,21 +7,85 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <% if (statusMessage) { %>
+        <p class="message success" role="status"><%= statusMessage %></p>
+    <% } %>
 
     <h3>All Listings</h3>
     <form method="GET" action="/listings/new">
-    <button>Create New Listing</button>
+        <button>Create New Listing</button>
     </form>
-    <ul>
+
+    <form class="search-form" method="GET" action="/listings">
+        <label>Title <input name="title" value="<%= search.title %>" type="text" maxlength="100"></label>
+        <label>Location <input name="location" value="<%= search.location %>" type="text" maxlength="100"></label>
+        <label>Country
+            <select name="country">
+                <option value="">Any</option>
+                <% for (let country of countries) { %>
+                    <option <%= country === search.country ? "selected" : "" %>><%= country %></option>
+                <% } %>
+            </select>
+        </label>
+        <label>Category
+            <select name="category">
+                <option value="">Any</option>
+                <% for (let category of categories) { %>
+                    <option <%= category === search.category ? "selected" : "" %>><%= category %></option>
+                <% } %>
+            </select>
+        </label>
+        <label>Min price <input name="minPrice" value="<%= search.minPrice %>" type="number" min="0" step="any"></label>
+        <label>Max price <input name="maxPrice" value="<%= search.maxPrice %>" type="number" min="0" step="any"></label>
+        <label>Sort by
+            <select name="sort">
+                <option value="">Newest</option>
+                <option value="price-asc" <%= search.sort === "price-asc" ? "selected" : "" %>>Price: low to high</option>
+                <option value="price-desc" <%= search.sort === "price-desc" ? "selected" : "" %>>Price: high to low</option>
+            </select>
+        </label>
+        <div class="actions">
+            <button>Search</button>
+            <a href="/listings">Clear</a>
+        </div>
+    </form>
+
+    <% for (let notice of notices) { %>
+        <p class="message error" role="alert"><%= notice %></p>
+    <% } %>
+
+    <% if (total === 0) { %>
+        <p><%= isSearching ? "No listings match your search." : "There are no listings yet." %></p>
+    <% } else { %>
+        <p><%= total %> <%= total === 1 ? "listing" : "listings" %></p>
+    <% } %>
+
+    <ul class="listing-cards">
         <% for (let listing of allListings) { %>
             <li>
-                <a href="/listings/<%= listing._id %>">
+                <a href="/listings/<%= listing.id %>">
+                    <img src="<%= listing.image.url %>" alt="" loading="lazy">
                     <%= listing.title %>
                 </a>
+                <div><%= [listing.location, listing.country].filter(Boolean).join(", ") %></div>
+                <div><%= listing.category %></div>
+                <div>
+                    <% if (listing.price != null) { %>
+                        &#8377; <%= listing.price.toLocaleString("en-IN") %>
+                    <% } else { %>
+                        Price not available
+                    <% } %>
+                </div>
             </li>
         <% } %>
     </ul>
 
+    <% if (totalPages > 1) { %>
+        <nav class="actions" aria-label="Pages">
+            <% if (previousUrl) { %><a href="<%= previousUrl %>">Previous</a><% } %>
+            <span>Page <%= page %> of <%= totalPages %></span>
+            <% if (nextUrl) { %><a href="<%= nextUrl %>">Next</a><% } %>
+        </nav>
+    <% } %>
 </body>
 </html>
-

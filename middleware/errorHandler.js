@@ -1,4 +1,5 @@
 const AppError = require("../utils/AppError");
+const getValidationMessages = require("../utils/validationMessages");
 
 function notFound(req, res, next) {
   next(new AppError(404, "Page not found"));
@@ -7,8 +8,7 @@ function notFound(req, res, next) {
 // Works out the status code and message to show for an error
 function describeError(err) {
   if (err.name === "ValidationError") {
-    const details = Object.values(err.errors).map((e) => e.message);
-    return { status: 400, message: "Please fix the following:", details };
+    return { status: 400, message: "Please fix the following:", details: getValidationMessages(err) };
   }
   if (err.name === "CastError") {
     return { status: 400, message: "The ID in the address is not valid" };
