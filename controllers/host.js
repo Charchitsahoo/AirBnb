@@ -1,6 +1,5 @@
 const Booking = require("../models/booking");
 const Listing = require("../models/listing");
-const User = require("../models/user");
 const getListingPage = require("../utils/listingPage");
 const STATUS_MESSAGES = require("../utils/statusMessages");
 const { parseSearch, NEWEST_FIRST } = require("../utils/listingSearch");
@@ -9,20 +8,10 @@ const { PUBLIC_USER_FIELDS } = require("../utils/profileRules");
 const RECENT_COUNT = 4;
 const REQUEST_COUNT = 3;
 
-// GET /host/register
-function registerForm(req, res) {
-  res.render("host/host-register");
-}
-
-// POST /host/register
-async function register(req, res) {
-  // Nothing from the form is used. Matching only guests means that clicking twice is harmless.
-  const result = await User.updateOne(
-    { _id: req.user._id, accountType: { $ne: "host" } },
-    { accountType: "host" }
-  );
-  const status = result.modifiedCount === 1 ? "host-registered" : "already-host";
-  res.redirect(303, `/host/dashboard?status=${status}`);
+// GET /host/register. Hosts are chosen with init/set-host.js, so this page only explains that.
+function about(req, res) {
+  if (req.user?.isHost) return res.redirect(303, "/host/dashboard?status=already-host");
+  res.render("host/host-about");
 }
 
 // GET /host/dashboard
@@ -68,4 +57,4 @@ async function listings(req, res) {
   });
 }
 
-module.exports = { registerForm, register, dashboard, listings };
+module.exports = { about, dashboard, listings };

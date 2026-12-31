@@ -1,0 +1,11 @@
+<%- include("../partials/page-start", { title: "Hosting" }) %>
+<div class="container">
+    <%- include("../partials/empty-state", {
+        picture: "home",
+        heading: "h1",
+        title: "Hosting is for selected members",
+        text: "Our hosts are chosen by Wanderlust, so you can't sign up as one yourself. You can still book every stay.",
+        actions: [{ href: "/listings", label: "Explore stays" }, { href: "/help#hosting", label: "How hosting works" }],
+    }) %>
+</div>
+<%- include("../partials/page-end") %>

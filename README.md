@@ -53,11 +53,15 @@ node init/index.js       # loads 29 sample listings into an empty database
 npm run dev              # http://localhost:8080
 ```
 
-The sample listings have no host, so nobody can book them. Register, choose *Become a Host*, then give them to your account:
+The sample listings have no host, so nobody can book them. Register, make your account a host, then give them to it:
 
 ```bash
+node init/set-host.js you@example.com
 node init/assign-owner.js you@example.com
 ```
+
+Nobody can become a host on the website. You choose the hosts with `init/set-host.js`: without an email it lists them, and
+`node init/set-host.js friend@example.com --remove` makes someone a guest again.
 
 ## Settings
 
@@ -219,7 +223,7 @@ Every form needs the hidden `_csrf` field. Browsers can only send GET and POST, 
 | `GET /`, `/listings`, `/listings/:id`, `/help`, `/privacy`, `/terms` | Everyone | Pages and search |
 | `GET, POST /register`, `/login`; `GET /auth/google` | Logged out | Accounts |
 | `POST /logout`; `GET, PUT /profile`; `GET /profile/edit` | Logged in | Own profile |
-| `GET, POST /host/register` | Guests | Become a host |
+| `GET /host/register` | Everyone | Explains that hosts are chosen |
 | `GET /host/dashboard`, `/host/listings`, `/host/bookings` | Hosts | Own listings and requests |
 | `POST /host/bookings/:id/confirm`, `/reject` | The listing's host | Answer a request without payment |
 | `POST /host/bookings/:id/refund` | The listing's host | Refund a cancelled booking |

@@ -113,8 +113,8 @@
                 <%- include("../partials/empty-state", {
                     picture: "home",
                     title: "There are no listings yet",
-                    text: "Yours could be the first one that travellers see here.",
-                    actions: [currentUser?.isHost ? { href: "/listings/new", label: "Create New Listing", icon: "plus" } : { href: "/host/register", label: "Become a Host" }],
+                    text: currentUser?.isHost ? "Yours could be the first one that travellers see here." : "New places show up here as soon as our hosts add them.",
+                    actions: currentUser?.isHost ? [{ href: "/listings/new", label: "Create New Listing", icon: "plus" }] : [],
                 }) %>
             <% } %>
         <% } else { %>

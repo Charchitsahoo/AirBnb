@@ -47,8 +47,8 @@
                 picture: "home",
                 heading: "h3",
                 title: "There are no listings yet",
-                text: "Yours could be the first one that travellers see here.",
-                actions: [isHost ? { href: "/listings/new", label: "Create New Listing", icon: "plus" } : { href: "/host/register", label: "Become a Host" }],
+                text: isHost ? "Yours could be the first one that travellers see here." : "New places show up here as soon as our hosts add them.",
+                actions: isHost ? [{ href: "/listings/new", label: "Create New Listing", icon: "plus" }] : [],
             }) %>
         <% } %>
     </section>
@@ -77,17 +77,15 @@
         </section>
     <% } %>
 
-    <section class="section split">
-        <div class="split-text">
-            <h2><%= isHost ? "Have another place to share?" : "Share your place" %></h2>
-            <p class="muted"><%= isHost ? "Add it to your listings in a few minutes." : "List a spare room, a cabin or a whole villa. It's free, and you stay in control of the price and details." %></p>
-            <% if (isHost) { %>
+    <% if (isHost) { %>
+        <section class="section split">
+            <div class="split-text">
+                <h2>Have another place to share?</h2>
+                <p class="muted">Add it to your listings in a few minutes.</p>
                 <a class="btn btn-primary" href="/listings/new">Create New Listing</a>
-            <% } else { %>
-                <a class="btn btn-primary" href="/host/register">Become a Host</a>
-            <% } %>
-        </div>
-        <div class="photo"><%- include("../partials/photo", { url: HOST_PHOTO, sizes: "(max-width: 760px) 92vw, 600px" }) %></div>
-    </section>
+            </div>
+            <div class="photo"><%- include("../partials/photo", { url: HOST_PHOTO, sizes: "(max-width: 760px) 92vw, 600px" }) %></div>
+        </section>
+    <% } %>
 </div>
 <%- include("../partials/page-end") %>

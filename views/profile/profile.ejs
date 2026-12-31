@@ -41,17 +41,15 @@
                     <% if (user.createdAt) { %><div><dt>Joined</dt><dd><%= formatMonth(user.createdAt) %></dd></div><% } %>
                 </dl>
             </section>
-            <section class="profile-section place">
-                <div>
-                    <h2><%= user.isHost ? "You're a host" : "Have a place to share?" %></h2>
-                    <p class="muted"><%= user.isHost ? "See and manage your listings." : "Become a host and create your first listing." %></p>
-                </div>
-                <% if (user.isHost) { %>
+            <% if (user.isHost) { %>
+                <section class="profile-section place">
+                    <div>
+                        <h2>You're a host</h2>
+                        <p class="muted">See and manage your listings.</p>
+                    </div>
                     <a class="btn" href="/host/dashboard">Host Dashboard</a>
-                <% } else { %>
-                    <a class="btn btn-primary" href="/host/register">Become a Host</a>
-                <% } %>
-            </section>
+                </section>
+            <% } %>
         </div>
 
         <% if (missing.length > 0) { %>

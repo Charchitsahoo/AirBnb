@@ -74,7 +74,7 @@ const userSchema = new Schema({
         validate: [isWebUrl, "Profile image must be a web address starting with http:// or https://"],
     },
 
-    // Only changed by POST /host/register, never by a form field
+    // Only changed by init/set-host.js, never by the website
     accountType: {
         type: String,
         enum: ["guest", "host"],

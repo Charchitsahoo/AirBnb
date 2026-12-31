@@ -1633,25 +1633,6 @@ h1 + [data-results] {
   }
 }
 
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: var(--space-5);
-}
-
-.steps .icon {
-  width: 30px;
-  height: 30px;
-  margin-bottom: var(--space-3);
-  color: var(--color-primary);
-  stroke-width: 1.5;
-}
-
-.steps p {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-}
-
 /* ---------- Help, privacy, terms and error pages ---------- */
 .prose h2 {
   margin: var(--space-6) 0 var(--space-3);

@@ -12,13 +12,10 @@
         <div class="navbar-links">
             <a class="navbar-link large-only" href="/listings">Explore</a>
             <% if (!currentUser) { %>
-                <a class="navbar-link large-only" href="/host/register">Become a Host</a>
                 <a class="navbar-link large-only" href="/login">Login</a>
                 <a class="btn btn-primary btn-small large-only" href="/register">Register</a>
             <% } else if (currentUser.isHost) { %>
                 <a class="navbar-link large-only" href="/host/dashboard">Host Dashboard</a>
-            <% } else { %>
-                <a class="navbar-link large-only" href="/host/register">Become a Host</a>
             <% } %>
 
             <%# Logged-in users always have this menu. Visitors only need it on small screens. %>
@@ -45,8 +42,6 @@
                             <a class="menu-item" href="/host/bookings"><%- icon("check") %>Reservations</a>
                             <a class="menu-item" href="/host/listings"><%- icon("list") %>Your listings</a>
                             <a class="menu-item" href="/listings/new"><%- icon("plus") %>Create New Listing</a>
-                        <% } else { %>
-                            <a class="menu-item" href="/host/register"><%- icon("home") %>Become a Host</a>
                         <% } %>
                         <hr class="menu-divider">
                         <form method="POST" action="/logout">
@@ -58,7 +53,6 @@
                         <a class="menu-item" href="/register"><%- icon("plus") %>Register</a>
                         <hr class="menu-divider">
                         <a class="menu-item" href="/listings"><%- icon("search") %>Explore</a>
-                        <a class="menu-item" href="/host/register"><%- icon("home") %>Become a Host</a>
                     <% } %>
                 </div>
             </details>

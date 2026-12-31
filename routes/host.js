@@ -2,16 +2,15 @@ const express = require("express");
 const bookings = require("../controllers/bookings");
 const host = require("../controllers/host");
 const payments = require("../controllers/payments");
-const { isLoggedIn, isGuest, isHost } = require("../middleware/auth");
+const { isLoggedIn, isHost } = require("../middleware/auth");
 const { limitPayments } = require("../middleware/rateLimits");
 
 const router = express.Router();
 
-router.use(isLoggedIn);
+// Everyone. The React site links to this address too.
+router.get("/register", host.about);
 
-// Guests who want to become hosts
-router.get("/register", isGuest, host.registerForm);
-router.post("/register", isGuest, host.register);
+router.use(isLoggedIn);
 
 // Hosts. Creating, editing and deleting listings is in routes/listings.js.
 router.get("/dashboard", isHost, host.dashboard);

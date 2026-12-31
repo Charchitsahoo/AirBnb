@@ -14,7 +14,6 @@ module.exports = new Map([
   ["google-other", "The account with this email is connected to a different Google login."],
   ["google-linked", "You are logged in, and Google is connected. Next time you can use either one."],
   ["profile-updated", "Your profile was updated."],
-  ["host-registered", "You are now a host. Create your first listing!"],
   ["already-host", "You are already a host."],
   ["booking-requested", "Your request was sent. The dates are held for you until the host answers."],
   ["booking-cancelled", "The booking was cancelled, and its dates are free again."],

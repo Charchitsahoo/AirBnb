@@ -33,14 +33,9 @@ function isLoggedOut(req, res, next) {
 // never from anything the browser sends.
 function isHost(req, res, next) {
   if (!req.user.isHost) {
-    throw new AppError(403, "This page is for hosts. Choose \"Become a Host\" in the menu to get started.");
+    throw new AppError(403, "This page is only for hosts, and hosts are chosen by Wanderlust.");
   }
   next();
-}
-
-function isGuest(req, res, next) {
-  if (!req.user.isHost) return next();
-  res.redirect(303, "/host/dashboard?status=already-host");
 }
 
 // For routes with an :id. Puts the listing in req.listing.
@@ -65,4 +60,4 @@ async function isReviewAuthor(req, res, next) {
   next();
 }
 
-module.exports = { loadUser, isLoggedIn, isLoggedOut, isHost, isGuest, isOwner, isReviewAuthor };
+module.exports = { loadUser, isLoggedIn, isLoggedOut, isHost, isOwner, isReviewAuthor };
