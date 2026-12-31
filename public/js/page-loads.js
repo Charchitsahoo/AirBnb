@@ -11,6 +11,7 @@ import { closeMenus } from "./menus.js";
 import { findSkeleton, lists } from "./skeletons.js";
 
 const getMain = () => document.getElementById("content");
+let foreignPage; // the address of a page that isn't ours, which the browser has to open itself
 
 function announce(text) {
   document.querySelector("[data-page-status]").textContent = text; // for screen readers
@@ -27,6 +28,7 @@ function canLoad(event, path) {
     !event.formData && // a form that changes something
     event.downloadRequest === null &&
     event.navigationType !== "reload" &&
+    event.destination.url !== foreignPage &&
     // Both pages, because Back must be able to load the one that is open now
     findSkeleton(location.pathname) &&
     findSkeleton(path) &&
@@ -39,8 +41,11 @@ async function fetchPage(url, signal) {
   const response = await fetch(url, { signal, headers: { Accept: "text/html" } });
   if (response.redirected) return location.replace(response.url); // such as the login page
   const page = new DOMParser().parseFromString(await response.text(), "text/html");
-  if (!page.getElementById("content")) throw new Error("This isn't one of our pages.");
-  return page;
+  if (page.getElementById("content")) return page;
+  if (!response.ok) throw new Error("The server didn't send one of our pages.");
+  // Where the React site is in front of this one, the home page is one of its pages
+  foreignPage = url;
+  location.replace(url);
 }
 
 function showSkeleton(area, html) {
