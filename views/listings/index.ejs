@@ -82,42 +82,49 @@
         </div>
     </form>
 
-    <% if (activeFilters.length > 0) { %>
-        <ul class="chips" aria-label="Active filters">
-            <% for (let filter of activeFilters) { %>
-                <li><a class="chip" href="<%= filter.removeUrl %>" aria-label="Remove filter: <%= filter.label %>"><%= filter.label %><%- icon("close") %></a></li>
-            <% } %>
-            <li><a class="chip chip-clear" href="/listings">Clear all</a></li>
-        </ul>
-    <% } %>
+    <%# public/js/page-loads.js shows a skeleton in here during a new search %>
+    <div data-results="cards">
+        <% if (activeFilters.length > 0) { %>
+            <ul class="chips" aria-label="Active filters">
+                <% for (let filter of activeFilters) { %>
+                    <li><a class="chip" href="<%= filter.removeUrl %>" aria-label="Remove filter: <%= filter.label %>"><%= filter.label %><%- icon("close") %></a></li>
+                <% } %>
+                <li><a class="chip chip-clear" href="/listings">Clear all</a></li>
+            </ul>
+        <% } %>
 
-    <% if (notices.length > 0) { %>
-        <div class="results-messages">
-            <% for (let notice of notices) { %>
-                <p class="message error" role="alert"><%- icon("alert") %><%= notice %></p>
-            <% } %>
-        </div>
-    <% } %>
+        <% if (notices.length > 0) { %>
+            <div class="results-messages">
+                <% for (let notice of notices) { %>
+                    <p class="message error" role="alert"><%- icon("alert") %><%= notice %></p>
+                <% } %>
+            </div>
+        <% } %>
 
-    <% if (total === 0) { %>
-        <div class="empty-state">
-            <%- icon("search") %>
+        <% if (total === 0) { %>
             <% if (isSearching) { %>
-                <h2>No listings match your search</h2>
-                <p class="muted"><%= isDateSearch ? "Try other dates, another place, or fewer filters." : "Try another place, or fewer filters." %></p>
-                <a class="btn" href="/listings">Clear all filters</a>
+                <%- include("../partials/empty-state", {
+                    picture: "search",
+                    title: "No listings match your search",
+                    text: isDateSearch ? "Try other dates, another place, or fewer filters." : "Try another place, or fewer filters.",
+                    actions: [{ href: "/listings", label: "Clear all filters" }],
+                }) %>
             <% } else { %>
-                <h2>There are no listings yet</h2>
-                <p class="muted">New places will show up here.</p>
+                <%- include("../partials/empty-state", {
+                    picture: "home",
+                    title: "There are no listings yet",
+                    text: "Yours could be the first one that travellers see here.",
+                    actions: [currentUser?.isHost ? { href: "/listings/new", label: "Create New Listing", icon: "plus" } : { href: "/host/register", label: "Become a Host" }],
+                }) %>
             <% } %>
-        </div>
-    <% } else { %>
-        <ul class="listing-cards">
-            <% for (let listing of allListings) { %>
-                <li><%- include("../partials/listing-card", { listing }) %></li>
-            <% } %>
-        </ul>
-        <%- include("../partials/pagination") %>
-    <% } %>
+        <% } else { %>
+            <ul class="listing-cards">
+                <% for (let listing of allListings) { %>
+                    <li><%- include("../partials/listing-card", { listing }) %></li>
+                <% } %>
+            </ul>
+            <%- include("../partials/pagination") %>
+        <% } %>
+    </div>
 </div>
 <%- include("../partials/page-end") %>

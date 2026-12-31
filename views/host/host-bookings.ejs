@@ -4,22 +4,37 @@
     <h1>Reservations</h1>
     <%- include("../partials/booking-tabs") %>
 
-    <% if (total === 0) { %>
-        <div class="empty-state">
-            <%- icon("calendar") %>
-            <% if (show) { %>
-                <h2>No <%= show %> reservations</h2>
-                <a class="btn" href="/host/bookings">See all reservations</a>
-            <% } else { %>
-                <h2>No reservations yet</h2>
-                <p class="muted">Requests for your places will show up here.</p>
-            <% } %>
-        </div>
-    <% } else { %>
-        <ul class="manage-list">
-            <% for (let booking of bookings) { %><%- include("../partials/reservation-row", { booking }) %><% } %>
-        </ul>
-        <%- include("../partials/pagination") %>
-    <% } %>
+    <%
+        const descriptions = {
+            pending: "Reservations that still need your answer or a payment are shown here.",
+            confirmed: "Guests who are going to stay with you are shown here.",
+            cancelled: "Reservations that guests cancelled are shown here.",
+            rejected: "Requests that you didn't accept are shown here.",
+            completed: "Stays that are over are shown here.",
+            expired: "Reservations that weren't paid in time are shown here.",
+        };
+    %>
+    <div data-results="reservations">
+        <% if (total === 0 && show) { %>
+            <%- include("../partials/empty-state", {
+                picture: "calendar",
+                title: `No ${show} reservations`,
+                text: descriptions[show],
+                actions: [{ href: "/host/bookings", label: "See all reservations" }],
+            }) %>
+        <% } else if (total === 0) { %>
+            <%- include("../partials/empty-state", {
+                picture: "calendar",
+                title: "No reservations yet",
+                text: "When a guest wants to stay at one of your places, it will show up here. Good photos and a clear description help.",
+                actions: [{ href: "/host/listings", label: "See your listings" }],
+            }) %>
+        <% } else { %>
+            <ul class="manage-list">
+                <% for (let booking of bookings) { %><%- include("../partials/reservation-row", { booking }) %><% } %>
+            </ul>
+            <%- include("../partials/pagination") %>
+        <% } %>
+    </div>
 </div>
 <%- include("../partials/page-end") %>

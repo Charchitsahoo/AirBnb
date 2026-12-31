@@ -1,4 +1,14 @@
 <%- include("../partials/page-start", { title: "Your Profile" }) %>
+<%
+    const missing = [
+        !user.fullName && "your name",
+        !user.profileImage && "a picture",
+        !user.bio && "a few words about you",
+    ].filter(Boolean);
+    const missingText = missing.join(", ").replace(/, ([^,]*)$/, " and $1");
+%>
+<%# What is shown for a detail that was left out. "field" is its place on the page to edit the profile %>
+<% const notAdded = (field, name) => { %><span class="muted">Not added yet</span> &middot; <a class="link" href="/profile/edit#<%= field %>" aria-label="Add your <%= name %>">Add</a><% }; %>
 <div class="container">
     <div class="profile">
         <div class="panel profile-card">
@@ -11,12 +21,12 @@
             <a class="btn btn-block" href="/profile/edit"><%- icon("edit") %>Edit profile</a>
         </div>
 
-        <div>
+        <div class="profile-details">
             <section class="profile-section">
                 <h2>Your Profile</h2>
                 <dl class="details-list">
-                    <div><dt>Full name</dt><dd><%= user.fullName || "Not added yet" %></dd></div>
-                    <div><dt>Bio</dt><dd class="user-text"><%= user.bio || "Not added yet" %></dd></div>
+                    <div><dt>Full name</dt><dd><% if (user.fullName) { %><%= user.fullName %><% } else { notAdded("fullName", "full name"); } %></dd></div>
+                    <div><dt>Bio</dt><dd class="user-text"><% if (user.bio) { %><%= user.bio %><% } else { notAdded("bio", "bio"); } %></dd></div>
                 </dl>
             </section>
             <section class="profile-section">
@@ -26,7 +36,7 @@
                     <div><dt>Username</dt><dd><%= user.username %></dd></div>
                     <div><dt>Email</dt><dd><%= user.email %></dd></div>
                     <div><dt>Log in with</dt><dd><%= loginMethods.join(" or ") %></dd></div>
-                    <div><dt>Phone number</dt><dd><%= user.phoneNumber || "Not added yet" %></dd></div>
+                    <div><dt>Phone number</dt><dd><% if (user.phoneNumber) { %><%= user.phoneNumber %><% } else { notAdded("phoneNumber", "phone number"); } %></dd></div>
                     <div><dt>Account type</dt><dd><%= user.isHost ? "Host" : "Guest" %></dd></div>
                     <% if (user.createdAt) { %><div><dt>Joined</dt><dd><%= formatMonth(user.createdAt) %></dd></div><% } %>
                 </dl>
@@ -43,6 +53,16 @@
                 <% } %>
             </section>
         </div>
+
+        <% if (missing.length > 0) { %>
+            <%- include("../partials/empty-state", {
+                picture: "user",
+                compact: true,
+                title: "Finish your profile",
+                text: `Add ${missingText}, so that ${user.isHost ? "guests" : "hosts"} know who they are dealing with.`,
+                actions: [{ href: "/profile/edit", label: "Add details" }],
+            }) %>
+        <% } %>
     </div>
 </div>
 <%- include("../partials/page-end") %>

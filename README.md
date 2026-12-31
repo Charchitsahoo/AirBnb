@@ -33,6 +33,15 @@ happen on the pages of the backend, so there is one set of rules for them.
 **Built with** Node.js, Express 5, MongoDB with Mongoose 9, EJS, express-session, Passport (Google), bcryptjs,
 Multer and Cloudinary, Razorpay, Helmet, express-rate-limit.
 
+### Loading, empty and error states
+
+- **Nothing to show:** `views/partials/empty-state.ejs` says so and offers a next step, such as "Find a place".
+- **Something went wrong:** `views/partials/error-state.ejs` explains it. "Try again" opens the same page again, and is only
+  offered for pages, never for a form, so that nobody books or pays twice.
+- **Still loading:** `public/js/page-loads.js` opens the pages with data in the background and shows a skeleton from
+  `public/js/skeletons.js` until the server answers. A skeleton uses the classes of the real page, so change both together.
+  Browsers without the Navigation API, or without JavaScript, open the pages the normal way.
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 20.19 to 24 and a MongoDB database (see below).

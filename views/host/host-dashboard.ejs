@@ -26,7 +26,14 @@
             <% if (totalRequests > 0) { %><a class="link" href="/host/bookings?show=pending">See all</a><% } %>
         </div>
         <% if (totalRequests === 0) { %>
-            <p class="muted">You're all caught up. New booking requests will show up here.</p>
+            <%- include("../partials/empty-state", {
+                picture: "check",
+                heading: "h3",
+                compact: true,
+                title: "You're all caught up",
+                text: "New booking requests will show up here.",
+                actions: [{ href: "/host/bookings", label: "See all reservations", quiet: true }],
+            }) %>
         <% } else { %>
             <ul class="manage-list">
                 <% for (let booking of newestRequests) { %><%- include("../partials/reservation-row", { booking }) %><% } %>
@@ -40,12 +47,13 @@
             <% if (totalListings > 0) { %><a class="link" href="/host/listings">See all</a><% } %>
         </div>
         <% if (totalListings === 0) { %>
-            <div class="empty-state">
-                <%- icon("home") %>
-                <h3>You have no listings yet</h3>
-                <p class="muted">Add your first place and it will show up here.</p>
-                <a class="btn" href="/listings/new">Create your first listing</a>
-            </div>
+            <%- include("../partials/empty-state", {
+                picture: "home",
+                heading: "h3",
+                title: "You have no listings yet",
+                text: "Add your first place, and travellers can find it straight away.",
+                actions: [{ href: "/listings/new", label: "Create your first listing", icon: "plus" }],
+            }) %>
         <% } else { %>
             <ul class="listing-cards">
                 <% for (let listing of recentListings) { %>

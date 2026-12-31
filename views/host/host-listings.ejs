@@ -9,28 +9,31 @@
         <a class="btn btn-primary" href="/listings/new"><%- icon("plus") %>Create New Listing</a>
     </div>
 
-    <% if (total === 0) { %>
-        <div class="empty-state">
-            <%- icon("home") %>
-            <h2>You have no listings yet</h2>
-            <p class="muted">Your places will show up here.</p>
-        </div>
-    <% } else { %>
-        <ul class="manage-list">
-            <% for (let listing of listings) { %>
-                <li class="manage-row">
-                    <div class="photo"><%- include("../partials/photo", { url: listing.coverUrl, sizes: "132px" }) %></div>
-                    <div>
-                        <h2><a class="listing-link" href="/listings/<%= listing.id %>"><%= listing.title %></a></h2>
-                        <p class="muted"><%= [listing.location, listing.country].filter(Boolean).join(", ") %></p>
-                        <p class="muted"><%= categoryLabel(listing.category) %></p>
-                    </div>
-                    <p class="manage-price"><%- include("../partials/price", { price: listing.price }) %></p>
-                    <%- include("../partials/owner-actions", { listing }) %>
-                </li>
-            <% } %>
-        </ul>
-        <%- include("../partials/pagination") %>
-    <% } %>
+    <div data-results="listings">
+        <% if (total === 0) { %>
+            <%- include("../partials/empty-state", {
+                picture: "home",
+                title: "You have no listings yet",
+                text: "Add a spare room, a cabin or a whole villa. It takes a few minutes, and you can change it at any time.",
+                actions: [{ href: "/listings/new", label: "Create your first listing", icon: "plus" }],
+            }) %>
+        <% } else { %>
+            <ul class="manage-list">
+                <% for (let listing of listings) { %>
+                    <li class="manage-row">
+                        <div class="photo"><%- include("../partials/photo", { url: listing.coverUrl, sizes: "132px" }) %></div>
+                        <div>
+                            <h2><a class="listing-link" href="/listings/<%= listing.id %>"><%= listing.title %></a></h2>
+                            <p class="muted"><%= [listing.location, listing.country].filter(Boolean).join(", ") %></p>
+                            <p class="muted"><%= categoryLabel(listing.category) %></p>
+                        </div>
+                        <p class="manage-price"><%- include("../partials/price", { price: listing.price }) %></p>
+                        <%- include("../partials/owner-actions", { listing }) %>
+                    </li>
+                <% } %>
+            </ul>
+            <%- include("../partials/pagination") %>
+        <% } %>
+    </div>
 </div>
 <%- include("../partials/page-end") %>

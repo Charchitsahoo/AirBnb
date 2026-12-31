@@ -1,19 +1,25 @@
 <%- include("partials/page-start", { title: `Error ${status}` }) %>
+<%
+    const pictures = { 401: "lock", 403: "lock", 404: "search" };
+    const texts = { 404: "It may have been removed, or there is a mistake in the address." };
+    let text = texts[status];
+    if (status >= 500) {
+        text = locals.isPageRequest
+            ? "This is a problem on our side, not yours."
+            : "This is a problem on our side. Please check if your change was saved before you send it again.";
+    }
+%>
 <div class="container container-narrow">
-    <div class="error-page">
-        <p class="error-code">Error <%= status %></p>
-        <h1><%= message %></h1>
-        <% if (details.length > 0) { %>
-            <ul class="message error">
-                <% for (let detail of details) { %>
-                    <li><%= detail %></li>
-                <% } %>
-            </ul>
-        <% } %>
-        <div class="actions">
-            <a class="btn btn-primary" href="/listings">Browse stays</a>
-            <a class="btn" href="/">Home page</a>
-        </div>
-    </div>
+    <%- include("partials/error-state", {
+        picture: pictures[status] || "alert",
+        heading: "h1",
+        code: status,
+        title: message,
+        text,
+        details,
+        canRetry: locals.isPageRequest && status >= 500,
+        canGoBack: locals.isPageRequest === false,
+        actions: [{ href: "/listings", label: "Browse stays" }, { href: "/", label: "Home page" }],
+    }) %>
 </div>
 <%- include("partials/page-end") %>

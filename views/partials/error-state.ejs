@@ -1,0 +1,23 @@
+<%# Says what went wrong, and what to do about it.
+    Needs:    picture (the name of an icon), title
+    Optional: heading ("h2" unless another level fits the page), code (such as 404), text,
+              details (a list of messages), actions (a list of { href, label }),
+              canRetry (only for pages that can safely be opened again), canGoBack %>
+<% const tag = locals.heading || "h2"; %>
+<div class="error-state" role="alert">
+    <%- include("picture") %>
+    <% if (locals.code) { %><p class="error-code">Error <%= code %></p><% } %>
+    <<%- tag %>><%= title %></<%- tag %>>
+    <% if (locals.text) { %><p class="muted"><%= text %></p><% } %>
+    <% if (locals.details?.length > 0) { %>
+        <ul class="message error">
+            <% for (let detail of details) { %><li><%= detail %></li><% } %>
+        </ul>
+    <% } %>
+    <div class="actions">
+        <%# An empty address means the address of this page, so this opens it again %>
+        <% if (locals.canRetry) { %><a class="btn btn-primary" href=""><%- icon("refresh") %>Try again</a><% } %>
+        <% if (locals.canGoBack) { %><button class="btn btn-primary" type="button" data-go-back hidden><%- icon("chevron-left") %>Go back</button><% } %>
+        <% for (let action of locals.actions || []) { %><a class="btn" href="<%= action.href %>"><%= action.label %></a><% } %>
+    </div>
+</div>

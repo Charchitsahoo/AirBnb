@@ -43,11 +43,13 @@
                 <% } %>
             </ul>
         <% } else { %>
-            <div class="empty-state">
-                <%- icon("home") %>
-                <h3>There are no listings yet</h3>
-                <p class="muted">The first ones will show up here.</p>
-            </div>
+            <%- include("../partials/empty-state", {
+                picture: "home",
+                heading: "h3",
+                title: "There are no listings yet",
+                text: "Yours could be the first one that travellers see here.",
+                actions: [isHost ? { href: "/listings/new", label: "Create New Listing", icon: "plus" } : { href: "/host/register", label: "Become a Host" }],
+            }) %>
         <% } %>
     </section>
 

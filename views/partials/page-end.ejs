@@ -1,6 +1,22 @@
     </main>
     <%- include("footer") %>
 
+    <%# Used by public/js/page-loads.js when a page couldn't be loaded %>
+    <p class="visually-hidden" role="status" data-page-status></p>
+    <template id="load-problem">
+        <div class="container">
+            <%- include("error-state", {
+                picture: "offline",
+                title: "We couldn't load this page",
+                text: "Check your internet connection and try again. If you are online, Wanderlust may be starting up, which can take a minute.",
+                canRetry: true,
+            }) %>
+        </div>
+    </template>
+
+    <%# Used by public/js/forms.js %>
+    <p class="toast message error" role="alert" data-offline-message hidden><%- icon("offline") %>You are offline, so nothing was sent. Check your connection, then press the button again.</p>
+
     <%# Asks before something is deleted or cancelled. Opened by forms with data-confirm="..." %>
     <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
         <form method="dialog">

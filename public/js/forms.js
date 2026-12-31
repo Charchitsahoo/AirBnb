@@ -18,11 +18,17 @@ export function stopLoading(button) {
   delete button.dataset.idle;
 }
 
+// Without internet, the browser would leave the page and lose what was typed
+function showIfOffline() {
+  document.querySelector("[data-offline-message]").hidden = navigator.onLine;
+}
+
 // Shows that a form is being sent, and stops it from being sent twice
 function showLoading(event) {
   const form = event.target;
   if (event.defaultPrevented || form.method !== "post") return;
-  if (form.dataset.sending) return event.preventDefault();
+  showIfOffline();
+  if (!navigator.onLine || form.dataset.sending) return event.preventDefault();
 
   form.dataset.sending = "true";
   const button = event.submitter || form.querySelector("button:not([type=button])");
@@ -30,7 +36,7 @@ function showLoading(event) {
 }
 
 // The Back button can bring a page back exactly as it was left, so make its forms usable again
-function resetLoading() {
+export function resetForms() {
   for (const form of document.querySelectorAll("form[data-sending]")) delete form.dataset.sending;
   document.querySelectorAll(".btn.is-loading").forEach(stopLoading);
   for (const field of document.querySelectorAll("[data-left-out]")) {
@@ -85,8 +91,15 @@ function setUpImagePreview(img) {
 function setUpFlash(flash) {
   flash.querySelector("button").addEventListener("click", () => flash.remove());
   const url = new URL(location.href);
+  if (!url.searchParams.has("status")) return;
   url.searchParams.delete("status");
   history.replaceState(history.state, "", url);
+}
+
+// On an error page, this returns to the form with everything that was typed
+function setUpBackButton(button) {
+  button.hidden = history.length < 2;
+  button.addEventListener("click", () => history.back());
 }
 
 // A field with a mistake can't be shown while it is inside a closed <details>
@@ -95,16 +108,21 @@ function openAroundField(event) {
   if (details) details.open = true;
 }
 
+// Listens to every form, also those of pages that are loaded later
 export function setUpForms() {
   document.addEventListener("invalid", openAroundField, { capture: true });
   document.addEventListener("submit", showLoading);
   document.addEventListener("submit", leaveOutEmptyFields);
-  window.addEventListener("pageshow", resetLoading);
+  window.addEventListener("pageshow", resetForms);
+  window.addEventListener("online", showIfOffline);
+}
 
+export function setUpFields() {
   document.querySelectorAll("[data-toggle-password]").forEach(setUpPasswordButton);
   document.querySelectorAll("[data-counter]").forEach(setUpCounter);
   document.querySelectorAll("[data-preview-of]").forEach(setUpImagePreview);
   document.querySelectorAll("[data-flash]").forEach(setUpFlash);
+  document.querySelectorAll("[data-go-back]").forEach(setUpBackButton);
   for (const select of document.querySelectorAll("[data-submit-on-change]")) {
     select.addEventListener("change", () => select.form.requestSubmit());
   }

@@ -10,6 +10,7 @@
   --color-bg-soft: #f7f7f7;
   --color-text: #222225;
   --color-text-muted: #66666d;
+  --color-bone: #ececee; /* where a photo or text is still loading */
   --color-border: #e4e4e7;
   --color-border-strong: #a9a9b0;
   --color-success: #1c6b3f;

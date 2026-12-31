@@ -30,6 +30,11 @@
   background: linear-gradient(to top, rgb(20 14 20 / 78%), rgb(20 14 20 / 18%) 65%, transparent);
 }
 
+/* While the page is loading, the shimmer replaces it */
+.hero.skeleton::after {
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 60%) 50%, transparent 80%);
+}
+
 .hero-text {
   position: relative;
   z-index: 1;
@@ -1054,7 +1059,8 @@
   margin-top: var(--space-4);
 }
 
-h1 + .manage-list {
+h1 + .manage-list,
+h1 + [data-results] {
   margin-top: var(--space-5);
 }
 
@@ -1461,9 +1467,14 @@ h1 + .manage-list {
 /* ---------- Profile ---------- */
 .profile {
   display: grid;
+  grid-template-rows: auto 1fr;
   grid-template-columns: 300px minmax(0, 1fr);
   align-items: start;
-  gap: clamp(32px, 6vw, 72px);
+  gap: var(--space-5) clamp(32px, 6vw, 72px);
+}
+
+.profile-details {
+  grid-row: span 2; /* beside the card, and what is still missing below the card */
 }
 
 .profile-card {
@@ -1526,7 +1537,10 @@ h1 + .manage-list {
 
 @media (max-width: 760px) {
   .profile {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-6);
   }
 
   .details-list div {
@@ -1685,22 +1699,4 @@ h1 + .manage-list {
 
 .faq details p {
   padding-bottom: var(--space-4);
-}
-
-.error-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  padding-block: var(--space-7);
-  text-align: center;
-}
-
-.error-code {
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
-.error-page .message {
-  text-align: left;
 }

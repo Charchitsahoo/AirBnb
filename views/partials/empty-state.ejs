@@ -1,0 +1,17 @@
+<%# Says that there is nothing here yet, and what to do next.
+    Needs:    picture (the name of an icon), title, text
+    Optional: heading ("h2" unless another level fits the page), compact (for a small part of a page),
+              actions, a list of { href, label, icon }. The first one stands out, unless it is { quiet: true } %>
+<% const tag = locals.heading || "h2"; %>
+<div class="empty-state <%= locals.compact ? "is-compact" : "" %>">
+    <%- include("picture") %>
+    <<%- tag %>><%= title %></<%- tag %>>
+    <p class="muted"><%= text %></p>
+    <% if (locals.actions?.length > 0) { %>
+        <div class="actions">
+            <% actions.forEach((action, index) => { %>
+                <a class="btn <%= index === 0 && !action.quiet ? "btn-primary" : "" %>" href="<%= action.href %>"><% if (action.icon) { %><%- icon(action.icon) %><% } %><%= action.label %></a>
+            <% }) %>
+        </div>
+    <% } %>
+</div>

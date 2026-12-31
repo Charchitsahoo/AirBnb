@@ -37,7 +37,9 @@ function errorHandler(err, req, res, next) {
   if (wantsJson(req)) {
     return res.status(status).json({ error: message, details });
   }
-  res.status(status).render("error", { status, message, details });
+  // Opening a page again is safe. Sending a form again might book or pay twice.
+  const isPageRequest = req.method === "GET";
+  res.status(status).render("error", { status, message, details, isPageRequest });
 }
 
 module.exports = { notFound, errorHandler };

@@ -1,6 +1,6 @@
 <%# The reviews of a listing.
     Needs: listing, ratings (from getRatingSummary), reviews, staysToReview, review, reviewErrors,
-           reviewMessage, and what "pagination" needs %>
+           reviewMessage, canBeBooked, and what "pagination" needs %>
 <section class="reviews" id="reviews" aria-labelledby="reviews-title">
     <%- include("flash", { statusMessage: reviewMessage, flashType: "success" }) %>
     <h2 id="reviews-title">Reviews</h2>
@@ -27,16 +27,28 @@
         <div>
             <% if (staysToReview.length > 0) { %><%- include("review-form") %><% } %>
             <% if (ratings.count > 0) { %>
-                <ul class="review-list">
-                    <% for (let item of reviews) { %><li><%- include("review-card", { review: item, author: item.author }) %></li><% } %>
-                </ul>
-                <%- include("pagination") %>
-            <% } else { %>
-                <div class="empty-state">
-                    <%- icon("star") %>
-                    <h3>No reviews yet</h3>
-                    <p class="muted"><%= staysToReview.length > 0 ? "Yours will be the first." : "The first one will show up here after a guest's stay." %></p>
+                <div data-results="reviews">
+                    <ul class="review-list">
+                        <% for (let item of reviews) { %><li><%- include("review-card", { review: item, author: item.author }) %></li><% } %>
+                    </ul>
+                    <%- include("pagination") %>
                 </div>
+            <% } else if (staysToReview.length > 0) { %>
+                <%- include("empty-state", {
+                    picture: "star",
+                    heading: "h3",
+                    title: "No reviews yet",
+                    text: "You stayed here, so yours will be the first. It helps other guests to choose.",
+                    actions: [{ href: "#write-review", label: "Write the first review" }],
+                }) %>
+            <% } else { %>
+                <%- include("empty-state", {
+                    picture: "star",
+                    heading: "h3",
+                    title: "No reviews yet",
+                    text: "The first one will show up here after a guest's stay.",
+                    actions: canBeBooked ? [{ href: "#booking", label: "Choose your dates", icon: "calendar" }] : [],
+                }) %>
             <% } %>
         </div>
     </div>
